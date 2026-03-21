@@ -5,6 +5,8 @@ struct StatsView: View {
     @Query(filter: #Predicate<Habit> { !$0.isArchived }, sort: \Habit.position)
     private var habits: [Habit]
 
+    @State private var showingWeeklyReview = false
+
     private var overallConsistency: Double {
         guard !habits.isEmpty else { return 0 }
         return habits.map(\.consistency).reduce(0, +) / Double(habits.count)
@@ -35,10 +37,15 @@ struct StatsView: View {
                     ScrollView {
                         VStack(spacing: 20) {
                             overallStatsSection
+                            weeklyReviewButton
                             heatmapSection
+                            achievementsSection
                             perHabitSection
                         }
                         .padding()
+                    }
+                    .sheet(isPresented: $showingWeeklyReview) {
+                        WeeklyReviewView(habits: habits)
                     }
                 }
             }
@@ -75,6 +82,41 @@ struct StatsView: View {
                 color: .blue
             )
         }
+    }
+
+    // MARK: - Weekly Review Button
+
+    private var weeklyReviewButton: some View {
+        Button {
+            showingWeeklyReview = true
+        } label: {
+            HStack {
+                Image(systemName: "sparkles")
+                    .font(.title2)
+                    .foregroundStyle(.yellow)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Weekly Review")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Text("See how your week went")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .tendrilCard()
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Achievements
+
+    private var achievementsSection: some View {
+        AchievementsSection(habits: habits)
+            .tendrilCard()
     }
 
     // MARK: - Heatmap
@@ -163,5 +205,5 @@ struct StatCard: View {
 
 #Preview {
     StatsView()
-        .modelContainer(for: [Habit.self, HabitCompletion.self], inMemory: true)
+        .modelContainer(for: [Habit.self, HabitCompletion.self, StreakFreeze.self], inMemory: true)
 }

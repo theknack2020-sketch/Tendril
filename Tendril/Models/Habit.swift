@@ -14,6 +14,11 @@ final class Habit {
     @Relationship(deleteRule: .cascade, inverse: \HabitCompletion.habit)
     var completions: [HabitCompletion] = []
 
+    @Relationship(deleteRule: .cascade, inverse: \StreakFreeze.habit)
+    var freezes: [StreakFreeze] = []
+
+    var freezesRemaining: Int = 0
+
     init(
         name: String,
         icon: String = "circle.fill",
@@ -57,7 +62,16 @@ final class Habit {
     }
 
     var currentStreak: Int {
-        StreakCalculator.currentStreak(completionDates: completionDates)
+        let frozenDates = freezes.map(\.usedDate)
+        return StreakCalculator.currentStreak(completionDates: completionDates, frozenDates: frozenDates)
+    }
+
+    func useFreeze(for date: Date, context: ModelContext) -> Bool {
+        guard freezesRemaining > 0 else { return false }
+        let freeze = StreakFreeze(habit: self, date: date)
+        context.insert(freeze)
+        freezesRemaining -= 1
+        return true
     }
 
     var longestStreak: Int {

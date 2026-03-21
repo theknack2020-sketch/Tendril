@@ -6,7 +6,7 @@ struct TendrilApp: App {
     let modelContainer: ModelContainer
 
     init() {
-        let schema = Schema([Habit.self, HabitCompletion.self])
+        let schema = Schema([Habit.self, HabitCompletion.self, StreakFreeze.self])
 
         let groupURL = FileManager.default.containerURL(
             forSecurityApplicationGroupIdentifier: "group.com.ufuk.tendril"
@@ -19,10 +19,14 @@ struct TendrilApp: App {
                 "Tendril",
                 schema: schema,
                 url: dbURL,
-                allowsSave: true
+                allowsSave: true,
+                cloudKitDatabase: .automatic
             )
         } else {
-            modelConfiguration = ModelConfiguration(schema: schema)
+            modelConfiguration = ModelConfiguration(
+                schema: schema,
+                cloudKitDatabase: .automatic
+            )
         }
 
         do {

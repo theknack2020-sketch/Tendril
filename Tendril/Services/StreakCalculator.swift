@@ -3,31 +3,26 @@ import Foundation
 enum StreakCalculator {
 
     /// Calculate the current streak for a habit ending today or yesterday.
-    static func currentStreak(completionDates: [Date]) -> Int {
-        guard !completionDates.isEmpty else { return 0 }
-
+    /// Frozen dates count as "completed" for streak continuity.
+    static func currentStreak(completionDates: [Date], frozenDates: [Date] = []) -> Int {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: .now)
 
-        // Normalize and sort descending
-        let sorted = completionDates
-            .map { calendar.startOfDay(for: $0) }
-            .sorted(by: >)
+        // Combine completions and freezes
+        let allDates = completionDates + frozenDates
+        guard !allDates.isEmpty else { return 0 }
 
-        // Remove duplicates
-        var unique: [Date] = []
-        for date in sorted {
-            if unique.last != date { unique.append(date) }
-        }
+        // Normalize, deduplicate, sort descending
+        let sorted = Set(allDates.map { calendar.startOfDay(for: $0) }).sorted(by: >)
 
         // Must start from today or yesterday
-        guard let first = unique.first else { return 0 }
+        guard let first = sorted.first else { return 0 }
         let daysDiff = calendar.dateComponents([.day], from: first, to: today).day ?? 0
         guard daysDiff <= 1 else { return 0 }
 
         var streak = 1
-        for i in 1..<unique.count {
-            let diff = calendar.dateComponents([.day], from: unique[i], to: unique[i - 1]).day ?? 0
+        for i in 1..<sorted.count {
+            let diff = calendar.dateComponents([.day], from: sorted[i], to: sorted[i - 1]).day ?? 0
             if diff == 1 {
                 streak += 1
             } else {

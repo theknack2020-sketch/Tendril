@@ -112,5 +112,5 @@ struct AddHabitView: View {
 
 #Preview {
     AddHabitView()
-        .modelContainer(for: [Habit.self, HabitCompletion.self], inMemory: true)
+        .modelContainer(for: [Habit.self, HabitCompletion.self, StreakFreeze.self], inMemory: true)
 }

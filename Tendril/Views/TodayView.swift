@@ -24,6 +24,13 @@ struct TodayView: View {
                     habitList
                 }
             }
+            .safeAreaInset(edge: .top) {
+                if !habits.isEmpty {
+                    GardenView(habits: habits, compact: true)
+                        .padding(.horizontal)
+                        .padding(.bottom, 4)
+                }
+            }
             .navigationTitle("Today")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -112,5 +119,5 @@ struct TodayView: View {
 
 #Preview {
     TodayView()
-        .modelContainer(for: [Habit.self, HabitCompletion.self], inMemory: true)
+        .modelContainer(for: [Habit.self, HabitCompletion.self, StreakFreeze.self], inMemory: true)
 }
