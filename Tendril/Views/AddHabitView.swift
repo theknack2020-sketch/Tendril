@@ -18,8 +18,8 @@ struct AddHabitView: View {
         NavigationStack {
             Form {
                 // Name
-                Section("Name") {
-                    TextField("e.g. Meditate", text: $name)
+                Section(String(localized: "name")) {
+                    TextField(String(localized: "habit_placeholder"), text: $name)
                         .textInputAutocapitalization(.sentences)
                         .onChange(of: name) { _, newValue in
                             if newValue.count > 50 {
@@ -29,12 +29,12 @@ struct AddHabitView: View {
                 }
 
                 // Icon
-                Section("Icon") {
+                Section(String(localized: "icon")) {
                     IconPickerView(selectedIcon: $selectedIcon, accentColor: selectedColor.color)
                 }
 
                 // Color
-                Section("Color") {
+                Section(String(localized: "color")) {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 5), spacing: 12) {
                         ForEach(HabitColor.allCases) { color in
                             Button {
@@ -62,14 +62,14 @@ struct AddHabitView: View {
                     .padding(.vertical, 4)
                 }
             }
-            .navigationTitle(isEditing ? "Edit Habit" : "New Habit")
+            .navigationTitle(isEditing ? String(localized: "edit_habit") : String(localized: "new_habit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(String(localized: "cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(isEditing ? "Save" : "Add") { save() }
+                    Button(isEditing ? String(localized: "save") : String(localized: "add")) { save() }
                         .fontWeight(.semibold)
                         .disabled(!isValid)
                 }

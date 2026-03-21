@@ -16,7 +16,7 @@ struct SettingsView: View {
             Form {
                 // Notifications
                 Section {
-                    Toggle("Daily Reminder", isOn: $notifications.reminderEnabled)
+                    Toggle(String(localized: "daily_reminder"), isOn: $notifications.reminderEnabled)
                         .onChange(of: notifications.reminderEnabled) { _, enabled in
                             if enabled {
                                 Task {
@@ -32,7 +32,7 @@ struct SettingsView: View {
 
                     if notifications.reminderEnabled {
                         DatePicker(
-                            "Reminder Time",
+                            String(localized: "reminder_time"),
                             selection: $reminderDate,
                             displayedComponents: .hourAndMinute
                         )
@@ -47,16 +47,16 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Text("Notifications")
+                    Text("notifications")
                 } footer: {
-                    Text("Get a gentle nudge to check in on your habits each day.")
+                    Text("notification_footer")
                 }
 
                 // Premium
                 Section {
                     if subscriptions.isPremium {
                         Label {
-                            Text("Premium Active")
+                            Text("premium_active")
                                 .font(.subheadline.weight(.medium))
                         } icon: {
                             Image(systemName: "checkmark.seal.fill")
@@ -68,9 +68,9 @@ struct SettingsView: View {
                         } label: {
                             Label {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text("Upgrade to Premium")
+                                    Text("upgrade_to_premium")
                                         .font(.subheadline.weight(.medium))
-                                    Text("Unlimited habits, analytics & more")
+                                    Text("unlimited_desc")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
@@ -83,9 +83,9 @@ struct SettingsView: View {
                 }
 
                 // About
-                Section("About") {
+                Section(String(localized: "about")) {
                     HStack {
-                        Text("Version")
+                        Text("version")
                         Spacer()
                         Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
                             .foregroundStyle(.secondary)
@@ -93,7 +93,7 @@ struct SettingsView: View {
 
                     Link(destination: URL(string: "https://tendril.app/privacy")!) {
                         HStack {
-                            Text("Privacy Policy")
+                            Text("privacy_policy")
                                 .foregroundStyle(.primary)
                             Spacer()
                             Image(systemName: "arrow.up.right")
@@ -104,12 +104,12 @@ struct SettingsView: View {
                 }
 
                 // Data
-                Section("Your Data") {
+                Section(String(localized: "your_data")) {
                     Label {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("All data stays on your device")
+                            Text("data_on_device")
                                 .font(.subheadline)
-                            Text("No accounts. No tracking. No ads.")
+                            Text("no_tracking")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -119,7 +119,7 @@ struct SettingsView: View {
                     }
                 }
             }
-            .navigationTitle("Settings")
+            .navigationTitle(String(localized: "settings"))
             .sheet(isPresented: $showingPaywall) {
                 PaywallView()
             }

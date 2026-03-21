@@ -54,7 +54,7 @@ final class NotificationManager: @unchecked Sendable {
 
         let content = UNMutableNotificationContent()
         content.title = "Tendril"
-        content.body = "Your habits are waiting for you today 🌱"
+        content.body = String(localized: "notification_body")
         content.sound = .default
 
         let trigger = UNCalendarNotificationTrigger(dateMatching: reminderTime, repeats: true)

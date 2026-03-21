@@ -6,6 +6,13 @@ options:
   xcodeVersion: "16.0"
   createIntermediateGroups: true
   groupSortPosition: top
+  developmentLanguage: en
+  knownRegions:
+    - en
+    - ja
+    - ko
+    - de
+    - pt-BR
 
 settings:
   base:

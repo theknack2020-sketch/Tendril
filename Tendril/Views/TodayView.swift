@@ -31,7 +31,7 @@ struct TodayView: View {
                         .padding(.bottom, 4)
                 }
             }
-            .navigationTitle("Today")
+            .navigationTitle(String(localized: "today"))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -59,14 +59,14 @@ struct TodayView: View {
 
     private var emptyState: some View {
         ContentUnavailableView {
-            Label("No Habits Yet", systemImage: "leaf")
+            Label(String(localized: "no_habits_yet"), systemImage: "leaf")
         } description: {
-            Text("Start small. Add your first habit\nand watch it grow.")
+            Text("add_first_habit_desc")
         } actions: {
             Button {
                 showingAddHabit = true
             } label: {
-                Text("Add Your First Habit")
+                Text("add_your_first_habit")
                     .font(TendrilFont.headline())
             }
             .buttonStyle(.borderedProminent)
@@ -89,7 +89,7 @@ struct TodayView: View {
                     Text("\(completedCount)/\(habits.count) complete")
                     Spacer()
                     if completedCount == habits.count && !habits.isEmpty {
-                        Text("All done! 🌿")
+                        Text("all_done")
                             .foregroundStyle(.green)
                     }
                 }

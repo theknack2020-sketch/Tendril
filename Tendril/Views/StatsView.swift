@@ -49,7 +49,7 @@ struct StatsView: View {
                     }
                 }
             }
-            .navigationTitle("Stats")
+            .navigationTitle(String(localized: "stats"))
         }
     }
 

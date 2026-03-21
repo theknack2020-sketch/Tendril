@@ -56,11 +56,11 @@ struct PaywallView: View {
                 .font(.system(size: 48))
                 .foregroundStyle(.green)
 
-            Text("Unlock Tendril Premium")
+            Text("unlock_premium")
                 .font(TendrilFont.title(.bold))
                 .multilineTextAlignment(.center)
 
-            Text("Grow without limits. Track every habit,\nsee deeper insights, never lose a streak.")
+            Text("premium_subtitle")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -141,7 +141,7 @@ struct PaywallView: View {
                         ProgressView()
                             .tint(.white)
                     } else {
-                        Text("Continue")
+                        Text("continue")
                             .font(TendrilFont.headline())
                     }
                 }
@@ -160,7 +160,7 @@ struct PaywallView: View {
 
     private var footerSection: some View {
         VStack(spacing: TendrilSpacing.sm) {
-            Button("Restore Purchases") {
+            Button(String(localized: "restore_purchases")) {
                 Task { await subscriptions.restorePurchases() }
             }
             .font(.caption)

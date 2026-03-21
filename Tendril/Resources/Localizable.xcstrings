@@ -1,0 +1,384 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "today" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Today" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "今日" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "오늘" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Heute" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Hoje" } }
+    }},
+    "stats" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Stats" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "統計" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "통계" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Statistik" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Estatísticas" } }
+    }},
+    "settings" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "設定" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "설정" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Einstellungen" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Configurações" } }
+    }},
+    "no_habits_yet" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "No Habits Yet" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "まだ習慣がありません" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "아직 습관이 없습니다" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Noch keine Gewohnheiten" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nenhum hábito ainda" } }
+    }},
+    "add_first_habit_desc" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Start small. Add your first habit\nand watch it grow." } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "小さく始めましょう。最初の習慣を追加して\n成長を見守りましょう。" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "작게 시작하세요. 첫 번째 습관을 추가하고\n성장을 지켜보세요." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Fang klein an. Füge deine erste Gewohnheit hinzu\nund sieh ihr beim Wachsen zu." } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Comece pequeno. Adicione seu primeiro hábito\ne veja ele crescer." } }
+    }},
+    "add_your_first_habit" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Add Your First Habit" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "最初の習慣を追加" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "첫 번째 습관 추가" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Erste Gewohnheit hinzufügen" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Adicionar Primeiro Hábito" } }
+    }},
+    "add_habit" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Add Habit" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "習慣を追加" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "습관 추가" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Gewohnheit hinzufügen" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Adicionar Hábito" } }
+    }},
+    "new_habit" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "New Habit" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "新しい習慣" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "새로운 습관" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Neue Gewohnheit" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Novo Hábito" } }
+    }},
+    "edit_habit" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit Habit" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "習慣を編集" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "습관 편집" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Gewohnheit bearbeiten" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Editar Hábito" } }
+    }},
+    "cancel" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "キャンセル" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "취소" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Abbrechen" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Cancelar" } }
+    }},
+    "save" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Save" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "保存" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "저장" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Speichern" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Salvar" } }
+    }},
+    "add" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Add" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "追加" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "추가" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Hinzufügen" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Adicionar" } }
+    }},
+    "done" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Done" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "完了" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "완료" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Fertig" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Concluído" } }
+    }},
+    "delete" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "削除" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "삭제" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Löschen" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Excluir" } }
+    }},
+    "edit" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "編集" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "편집" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Bearbeiten" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Editar" } }
+    }},
+    "name" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Name" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "名前" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "이름" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Name" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nome" } }
+    }},
+    "icon" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Icon" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "アイコン" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "아이콘" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Symbol" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Ícone" } }
+    }},
+    "color" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Color" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "色" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "색상" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Farbe" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Cor" } }
+    }},
+    "habit_placeholder" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "e.g. Meditate" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "例：瞑想する" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "예: 명상하기" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "z.B. Meditieren" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "ex: Meditar" } }
+    }},
+    "notifications" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Notifications" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "通知" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "알림" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Benachrichtigungen" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Notificações" } }
+    }},
+    "daily_reminder" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Reminder" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "毎日のリマインダー" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "매일 알림" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Tägliche Erinnerung" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Lembrete Diário" } }
+    }},
+    "reminder_time" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Reminder Time" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "リマインダー時刻" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "알림 시간" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Erinnerungszeit" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Horário do Lembrete" } }
+    }},
+    "notification_footer" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Get a gentle nudge to check in on your habits each day." } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "毎日の習慣をチェックするための優しいリマインダーです。" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "매일 습관을 확인할 수 있도록 부드럽게 알려드립니다." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Eine sanfte Erinnerung, täglich deine Gewohnheiten zu pflegen." } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Um lembrete gentil para cuidar dos seus hábitos todos os dias." } }
+    }},
+    "unlock_premium" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Unlock Tendril Premium" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Tendril Premiumを解除" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "Tendril 프리미엄 잠금 해제" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Tendril Premium freischalten" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Desbloquear Tendril Premium" } }
+    }},
+    "premium_subtitle" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Grow without limits. Track every habit,\nsee deeper insights, never lose a streak." } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "制限なく成長しましょう。すべての習慣を追跡し、\n深い洞察を得て、ストリークを守りましょう。" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "제한 없이 성장하세요. 모든 습관을 추적하고,\n더 깊은 인사이트를 얻고, 연속 기록을 지키세요." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Wachse ohne Grenzen. Verfolge jede Gewohnheit,\nerhalte tiefere Einblicke, verliere nie eine Serie." } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Cresça sem limites. Acompanhe todos os hábitos,\nveja insights profundos, nunca perca uma sequência." } }
+    }},
+    "continue" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Continue" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "続ける" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "계속" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Weiter" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Continuar" } }
+    }},
+    "restore_purchases" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Restore Purchases" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "購入を復元" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "구매 복원" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Käufe wiederherstellen" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Restaurar Compras" } }
+    }},
+    "upgrade_to_premium" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Upgrade to Premium" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "プレミアムにアップグレード" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "프리미엄으로 업그레이드" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Auf Premium upgraden" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Atualizar para Premium" } }
+    }},
+    "premium_active" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Premium Active" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "プレミアム有効" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "프리미엄 활성" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Premium aktiv" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Premium Ativo" } }
+    }},
+    "unlimited_desc" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Unlimited habits, analytics & more" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "無制限の習慣、分析など" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "무제한 습관, 분석 등" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Unbegrenzte Gewohnheiten, Analysen & mehr" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Hábitos ilimitados, análises e mais" } }
+    }},
+    "version" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Version" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "バージョン" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "버전" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Version" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Versão" } }
+    }},
+    "privacy_policy" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Privacy Policy" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "プライバシーポリシー" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "개인정보 처리방침" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Datenschutzrichtlinie" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Política de Privacidade" } }
+    }},
+    "data_on_device" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "All data stays on your device" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "すべてのデータはデバイス上に保存されます" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "모든 데이터는 기기에 저장됩니다" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Alle Daten bleiben auf deinem Gerät" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Todos os dados ficam no seu dispositivo" } }
+    }},
+    "no_tracking" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "No accounts. No tracking. No ads." } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "アカウント不要。追跡なし。広告なし。" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "계정 없음. 추적 없음. 광고 없음." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Kein Konto. Kein Tracking. Keine Werbung." } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Sem contas. Sem rastreamento. Sem anúncios." } }
+    }},
+    "your_data" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Your Data" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "あなたのデータ" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "내 데이터" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Deine Daten" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Seus Dados" } }
+    }},
+    "about" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "About" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "アプリについて" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "정보" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Über" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Sobre" } }
+    }},
+    "consistency" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Consistency" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "継続率" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "꾸준함" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Beständigkeit" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Consistência" } }
+    }},
+    "current_best" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Current Best" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "現在の最高" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "현재 최고" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Aktuelle Bestleistung" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Melhor Atual" } }
+    }},
+    "longest_ever" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Longest Ever" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "過去最長" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "역대 최고" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Längste aller Zeiten" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Maior de Todos" } }
+    }},
+    "total_checkins" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Total Check-ins" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "合計チェックイン" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "총 체크인" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Gesamt Check-ins" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Total de Check-ins" } }
+    }},
+    "activity" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Activity" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "アクティビティ" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "활동" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Aktivität" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Atividade" } }
+    }},
+    "per_habit" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Per Habit" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "習慣ごと" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "습관별" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Pro Gewohnheit" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Por Hábito" } }
+    }},
+    "achievements" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Achievements" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "実績" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "업적" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Erfolge" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Conquistas" } }
+    }},
+    "weekly_review" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Weekly Review" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "週間レビュー" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "주간 리뷰" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Wochenrückblick" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Revisão Semanal" } }
+    }},
+    "your_week" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Your Week" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "今週の振り返り" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "이번 주" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Deine Woche" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Sua Semana" } }
+    }},
+    "all_done" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "All done! 🌿" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "全部完了！🌿" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "모두 완료! 🌿" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Alles erledigt! 🌿" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Tudo feito! 🌿" } }
+    }},
+    "complete" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "complete" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "完了" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "완료" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "erledigt" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "concluído" } }
+    }},
+    "less" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Less" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "少" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "적음" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Weniger" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Menos" } }
+    }},
+    "more" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "More" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "多" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "많음" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Mehr" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Mais" } }
+    }},
+    "coming_soon" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Coming Soon" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "近日公開" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "곧 출시" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Demnächst" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Em Breve" } }
+    }},
+    "no_data_yet" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "No Data Yet" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "データがありません" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "아직 데이터가 없습니다" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Noch keine Daten" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Sem dados ainda" } }
+    }},
+    "start_tracking_desc" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Start tracking habits to see your stats." } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "習慣を追跡して統計を確認しましょう。" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "습관을 추적하여 통계를 확인하세요." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Beginne Gewohnheiten zu verfolgen, um deine Statistiken zu sehen." } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Comece a rastrear hábitos para ver suas estatísticas." } }
+    }},
+    "see_how_week_went" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "See how your week went" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "今週の振り返りを見る" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "이번 주 어땠는지 확인하기" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Sieh, wie deine Woche war" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Veja como foi sua semana" } }
+    }},
+    "notification_body" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Your habits are waiting for you today 🌱" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "今日の習慣があなたを待っています 🌱" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "오늘의 습관이 당신을 기다리고 있어요 🌱" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Deine Gewohnheiten warten heute auf dich 🌱" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Seus hábitos estão esperando por você hoje 🌱" } }
+    }}
+  },
+  "version" : "1.0"
+}

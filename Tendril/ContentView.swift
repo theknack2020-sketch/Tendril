@@ -5,17 +5,17 @@ struct ContentView: View {
         TabView {
             TodayView()
                 .tabItem {
-                    Label("Today", systemImage: "checkmark.circle")
+                    Label(String(localized: "today"), systemImage: "checkmark.circle")
                 }
 
             StatsView()
                 .tabItem {
-                    Label("Stats", systemImage: "chart.bar")
+                    Label(String(localized: "stats"), systemImage: "chart.bar")
                 }
 
             SettingsView()
                 .tabItem {
-                    Label("Settings", systemImage: "gear")
+                    Label(String(localized: "settings"), systemImage: "gear")
                 }
         }
         .tint(.primary)
