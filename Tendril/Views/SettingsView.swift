@@ -4,6 +4,7 @@ struct SettingsView: View {
     @State private var notifications = NotificationManager.shared
     @State private var subscriptions = SubscriptionManager.shared
     @State private var showingPaywall = false
+    @State private var showingPrivacyPolicy = false
     @State private var reminderDate: Date = {
         var components = DateComponents()
         components.hour = 8
@@ -91,12 +92,14 @@ struct SettingsView: View {
                             .foregroundStyle(.secondary)
                     }
 
-                    Link(destination: URL(string: "https://tendril.app/privacy")!) {
+                    Button {
+                        showingPrivacyPolicy = true
+                    } label: {
                         HStack {
                             Text("privacy_policy")
                                 .foregroundStyle(.primary)
                             Spacer()
-                            Image(systemName: "arrow.up.right")
+                            Image(systemName: "chevron.right")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -122,6 +125,9 @@ struct SettingsView: View {
             .navigationTitle(String(localized: "settings"))
             .sheet(isPresented: $showingPaywall) {
                 PaywallView()
+            }
+            .sheet(isPresented: $showingPrivacyPolicy) {
+                PrivacyPolicyView()
             }
         }
     }
