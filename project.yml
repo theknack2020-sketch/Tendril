@@ -1,0 +1,70 @@
+name: Tendril
+options:
+  bundleIdPrefix: com.ufuk
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEVELOPMENT_TEAM: "99H9NJ6Z6J"
+    GENERATE_INFOPLIST_FILE: true
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: "1.0.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+
+targets:
+  Tendril:
+    type: application
+    platform: iOS
+    sources:
+      - path: Tendril
+    resources:
+      - path: Tendril/Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ufuk.tendril
+        INFOPLIST_KEY_CFBundleDisplayName: Tendril
+        INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.lifestyle"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_UILaunchScreen_Generation: true
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+    entitlements:
+      path: Tendril/Tendril.entitlements
+
+  TendrilWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: TendrilWidget
+    info:
+      path: TendrilWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Tendril Widget
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ufuk.tendril.widget
+        GENERATE_INFOPLIST_FILE: false
+    entitlements:
+      path: TendrilWidget/TendrilWidget.entitlements
+    dependencies:
+      - target: Tendril
+        embed: false
+
+schemes:
+  Tendril:
+    build:
+      targets:
+        Tendril: all
+    run:
+      config: Debug
+    profile:
+      config: Release
+    archive:
+      config: Release
