@@ -1,32 +1,26 @@
 # GSD State
 
-**Active Milestone:** M002 ✅ COMPLETE
-**Active Slice:** —
-**Active Task:** —
-**Phase:** M001 + M002 complete. Next: M003 (Localization & Scale)
+**Active Milestone:** M003 ✅ COMPLETE
+**Phase:** M001 + M002 + M003 complete. Next: M004 (Social & Community)
 **Slice Branch:** main
-**Active Workspace:** —
-**Next Action:** Begin M003 or address user commands
+**Next Action:** M004 planning or user direction
 **Last Updated:** 2026-03-21
 
 ## Completed Milestones
 
-### M001: MVP — Core Habit Tracking ✅
-- Habit CRUD, daily check-in, streaks, calendar heatmap
-- Widget, notifications, paywall, settings
-- 19 Swift files
+### M001: MVP ✅
+Habit CRUD, streaks, heatmap, widget, notifications, paywall, settings
 
 ### M002: Growth Features ✅
-- Zen garden companion (4 stages)
-- Weekly review with stats
-- 9 achievement badges
-- Streak freeze (premium)
-- CloudKit sync
+Zen garden, weekly review, 9 achievements, streak freeze, CloudKit sync
 
-## File Count
-- 30 Swift files across Tendril/ and TendrilWidget/
-- 10 commits on main
+### M003: Localization ✅
+5 languages (EN, JA, KO, DE, PT-BR), 45+ string keys, verified on JP locale
+
+## Stats
+- 27 Swift files
+- 5 languages
+- 3 milestones complete
 
 ## Blockers
-
 - (none)
