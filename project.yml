@@ -36,7 +36,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ufuk.tendril
-        INFOPLIST_KEY_CFBundleDisplayName: Tendril
+        INFOPLIST_KEY_CFBundleDisplayName: Tendril Habits
         INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.lifestyle"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_UILaunchScreen_Generation: true

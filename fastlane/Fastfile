@@ -50,6 +50,7 @@ platform :ios do
     deliver(
       api_key: api,
       app_identifier: "com.ufuk.tendril",
+      app: "6760949423",
       skip_binary_upload: true,
       skip_screenshots: false,
       skip_metadata: false,
@@ -66,6 +67,7 @@ platform :ios do
     deliver(
       api_key: api,
       app_identifier: "com.ufuk.tendril",
+      app: "6760949423",
       skip_binary_upload: true,
       skip_screenshots: true,
       skip_metadata: true,
