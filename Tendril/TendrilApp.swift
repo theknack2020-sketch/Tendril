@@ -36,12 +36,18 @@ struct TendrilApp: App {
         }
     }
 
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .onAppear {
-                    SubscriptionManager.shared.start()
-                }
+            if hasCompletedOnboarding {
+                ContentView()
+                    .onAppear {
+                        SubscriptionManager.shared.start()
+                    }
+            } else {
+                OnboardingView()
+            }
         }
         .modelContainer(modelContainer)
     }

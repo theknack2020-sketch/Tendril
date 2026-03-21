@@ -7,6 +7,7 @@ struct HabitRowView: View {
 
     @State private var isCompleted: Bool = false
     @State private var editingHabit: Habit?
+    @State private var showingShareSheet = false
 
     var body: some View {
         Button {
@@ -54,15 +55,36 @@ struct HabitRowView: View {
             Button(role: .destructive) {
                 modelContext.delete(habit)
             } label: {
-                Label("Delete", systemImage: "trash")
+                Label(String(localized: "delete"), systemImage: "trash")
             }
 
             Button {
                 editingHabit = habit
             } label: {
-                Label("Edit", systemImage: "pencil")
+                Label(String(localized: "edit"), systemImage: "pencil")
             }
             .tint(.orange)
+        }
+        .swipeActions(edge: .leading, allowsFullSwipe: false) {
+            if habit.currentStreak >= 2 {
+                Button {
+                    showingShareSheet = true
+                } label: {
+                    Label(String(localized: "share_streak"), systemImage: "square.and.arrow.up")
+                }
+                .tint(Color.tendrilGreen)
+            }
+        }
+        .sheet(isPresented: $showingShareSheet) {
+            let card = StreakShareCard(
+                habitName: habit.name,
+                habitIcon: habit.icon,
+                streak: habit.currentStreak,
+                habitColor: habitColor
+            )
+            let image = card.renderImage()
+            ShareSheet(items: [image])
+                .presentationDetents([.medium])
         }
         .sheet(item: $editingHabit) { habit in
             AddHabitView(editingHabit: habit)
@@ -82,12 +104,24 @@ struct HabitRowView: View {
     }
 
     private func toggleCompletion() {
-        let generator = UIImpactFeedbackGenerator(style: .light)
-        generator.impactOccurred()
+        let wasCompleted = isCompleted
 
         withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) {
             habit.toggleCompletion(for: .now, context: modelContext)
             isCompleted = habit.isCompletedToday
+        }
+
+        if !wasCompleted {
+            FeedbackManager.shared.completionHaptic()
+            // Streak milestone check
+            if habit.currentStreak > 0 && habit.currentStreak % 7 == 0 {
+                Task {
+                    try? await Task.sleep(for: .milliseconds(300))
+                    FeedbackManager.shared.streakMilestoneHaptic()
+                }
+            }
+        } else {
+            FeedbackManager.shared.uncompleteHaptic()
         }
     }
 }

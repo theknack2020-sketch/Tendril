@@ -378,6 +378,97 @@
       "ko" : { "stringUnit" : { "state" : "translated", "value" : "오늘의 습관이 당신을 기다리고 있어요 🌱" } },
       "de" : { "stringUnit" : { "state" : "translated", "value" : "Deine Gewohnheiten warten heute auf dich 🌱" } },
       "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Seus hábitos estão esperando por você hoje 🌱" } }
+    }},
+    "onboarding_title_1" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Grow One Day\nat a Time" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "一日一歩\n成長しよう" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "하루에 하나씩\n성장하세요" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Wachse Tag\nfür Tag" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Cresça Um Dia\nde Cada Vez" } }
+    }},
+    "onboarding_sub_1" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Build lasting habits with a calm, mindful tracker that respects your pace." } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "あなたのペースを大切にする、穏やかで\nマインドフルなトラッカーで習慣を築きましょう。" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "당신의 속도를 존중하는 차분하고\n마음챙김 트래커로 습관을 만드세요." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Baue dauerhafte Gewohnheiten mit einem ruhigen,\nachtsamen Tracker, der dein Tempo respektiert." } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Construa hábitos duradouros com um rastreador\ncalmo e consciente que respeita seu ritmo." } }
+    }},
+    "onboarding_title_2" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Your Data\nStays Yours" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "あなたのデータは\nあなたのもの" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "당신의 데이터는\n당신의 것" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Deine Daten\ngehören dir" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Seus Dados\nSão Seus" } }
+    }},
+    "onboarding_sub_2" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "No accounts, no tracking, no ads. Everything lives on your device, synced via iCloud." } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "アカウント不要、追跡なし、広告なし。\nすべてデバイス上に保存、iCloudで同期。" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "계정 없음, 추적 없음, 광고 없음.\n모든 것이 기기에 저장되고 iCloud로 동기화됩니다." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Kein Konto, kein Tracking, keine Werbung.\nAlles auf deinem Gerät, per iCloud synchronisiert." } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Sem contas, sem rastreamento, sem anúncios.\nTudo fica no seu dispositivo, sincronizado via iCloud." } }
+    }},
+    "onboarding_title_3" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Watch Your\nGarden Grow" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "庭が\n育つのを見守ろう" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "정원이\n자라는 걸 지켜보세요" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Sieh deinem\nGarten beim Wachsen zu" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Veja Seu\nJardim Crescer" } }
+    }},
+    "onboarding_sub_3" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Every completed habit nurtures your zen garden. Stay consistent and watch it bloom." } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "完了した習慣があなたの禅庭を育てます。\n続けて花を咲かせましょう。" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "완료한 습관이 선 정원을 가꿉니다.\n꾸준히 하면 꽃이 핍니다." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Jede erledigte Gewohnheit pflegt deinen Zen-Garten.\nBleib dran und sieh ihn erblühen." } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Cada hábito concluído nutre seu jardim zen.\nSeja consistente e veja-o florescer." } }
+    }},
+    "onboarding_create_title" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Your First Habit" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "最初の習慣" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "첫 번째 습관" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Deine erste Gewohnheit" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Seu Primeiro Hábito" } }
+    }},
+    "onboarding_create_sub" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Pick something small. You can always add more later." } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "小さなことから始めましょう。\nあとからいつでも追加できます。" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "작은 것부터 시작하세요.\n나중에 언제든 추가할 수 있어요." } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Wähle etwas Kleines.\nDu kannst später immer mehr hinzufügen." } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Escolha algo pequeno.\nVocê pode adicionar mais depois." } }
+    }},
+    "onboarding_skip" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Skip for Now" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "今はスキップ" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "지금은 건너뛰기" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Erstmal überspringen" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Pular por Agora" } }
+    }},
+    "onboarding_start" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Let's Grow" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "成長しよう" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "시작합시다" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Los geht's" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Vamos Crescer" } }
+    }},
+    "share_streak" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Share Streak" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "ストリークを共有" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "연속 기록 공유" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Serie teilen" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Compartilhar Sequência" } }
+    }},
+    "day_streak" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "day streak" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "日連続" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "일 연속" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Tage Serie" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "dias seguidos" } }
+    }},
+    "tracked_with_tendril" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Tracked with Tendril 🌿" } },
+      "ja" : { "stringUnit" : { "state" : "translated", "value" : "Tendrilで記録 🌿" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "Tendril로 기록 🌿" } },
+      "de" : { "stringUnit" : { "state" : "translated", "value" : "Getrackt mit Tendril 🌿" } },
+      "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Rastreado com Tendril 🌿" } }
     }}
   },
   "version" : "1.0"
