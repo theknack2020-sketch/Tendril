@@ -38,12 +38,25 @@ struct TendrilApp: App {
 
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
+    private var isDemoMode: Bool {
+        CommandLine.arguments.contains("-DEMO_MODE")
+    }
+
     var body: some Scene {
         WindowGroup {
-            if hasCompletedOnboarding {
+            if isDemoMode || hasCompletedOnboarding {
                 ContentView()
                     .onAppear {
                         SubscriptionManager.shared.start()
+                    }
+                    .task {
+                        if isDemoMode {
+                            let context = modelContainer.mainContext
+                            let count = (try? context.fetchCount(FetchDescriptor<Habit>())) ?? 0
+                            if count == 0 {
+                                DemoDataGenerator.populate(context: context)
+                            }
+                        }
                     }
             } else {
                 OnboardingView()

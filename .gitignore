@@ -19,3 +19,7 @@ icon-drafts/
 
 # Xcode generated
 *.xcodeproj
+
+# Fastlane secrets
+fastlane/AuthKey_*.p8
+fastlane/api_key.json
