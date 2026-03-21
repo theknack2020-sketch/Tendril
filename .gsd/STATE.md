@@ -1,27 +1,31 @@
 # GSD State
 
-**Active Milestone:** M001 — MVP: Core Habit Tracking ✅ COMPLETE
+**Active Milestone:** M002 ✅ COMPLETE
 **Active Slice:** —
 **Active Task:** —
-**Phase:** M001 complete, ready for M002
-**Slice Branch:** gsd/M001/S01
+**Phase:** M001 + M002 complete. Next: M003 (Localization & Scale)
+**Slice Branch:** main
 **Active Workspace:** —
-**Next Action:** Squash merge to main, begin M002 planning
+**Next Action:** Begin M003 or address user commands
 **Last Updated:** 2026-03-21
 
-## Completed Slices (M001)
+## Completed Milestones
 
-- [x] S01: Habit CRUD & Daily Check-in
-- [x] S02: Streaks & Calendar Heatmap
-- [x] S03: Design Polish & Animations
-- [x] S04: Widget & Notifications
-- [x] S05: Paywall & Settings
+### M001: MVP — Core Habit Tracking ✅
+- Habit CRUD, daily check-in, streaks, calendar heatmap
+- Widget, notifications, paywall, settings
+- 19 Swift files
 
-## Recent Decisions
+### M002: Growth Features ✅
+- Zen garden companion (4 stages)
+- Weekly review with stats
+- 9 achievement badges
+- Streak freeze (premium)
+- CloudKit sync
 
-- App icon: tendril_v3 (stone + vine, Imagen 4 Ultra generated)
-- Swift 6 strict concurrency: enabled and resolved
-- Widget shares models via source inclusion in project.yml
+## File Count
+- 30 Swift files across Tendril/ and TendrilWidget/
+- 10 commits on main
 
 ## Blockers
 
