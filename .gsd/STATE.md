@@ -1,22 +1,27 @@
 # GSD State
 
-**Active Milestone:** M001 — MVP: Core Habit Tracking
-**Active Slice:** S01 — Habit CRUD & Daily Check-in
+**Active Milestone:** M001 — MVP: Core Habit Tracking ✅ COMPLETE
+**Active Slice:** —
 **Active Task:** —
-**Phase:** Planning complete, ready for execution
+**Phase:** M001 complete, ready for M002
 **Slice Branch:** gsd/M001/S01
 **Active Workspace:** —
-**Next Action:** Begin S01 T01 execution
+**Next Action:** Squash merge to main, begin M002 planning
 **Last Updated:** 2026-03-21
-**Requirements Status:** 8 active · 0 validated · 0 deferred · 0 out of scope
+
+## Completed Slices (M001)
+
+- [x] S01: Habit CRUD & Daily Check-in
+- [x] S02: Streaks & Calendar Heatmap
+- [x] S03: Design Polish & Animations
+- [x] S04: Widget & Notifications
+- [x] S05: Paywall & Settings
 
 ## Recent Decisions
 
-- App name: Tendril (confirmed clean on App Store)
-- Tech stack: SwiftUI + SwiftData + CloudKit + StoreKit 2
-- Monetization: Freemium ($4.99/mo, $29.99/yr, $49.99 lifetime)
-- iOS 17+ minimum target
-- Privacy-first: no 3rd party SDKs, on-device data default
+- App icon: tendril_v3 (stone + vine, Imagen 4 Ultra generated)
+- Swift 6 strict concurrency: enabled and resolved
+- Widget shares models via source inclusion in project.yml
 
 ## Blockers
 

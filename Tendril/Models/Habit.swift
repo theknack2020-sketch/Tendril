@@ -49,4 +49,22 @@ final class Habit {
             context.insert(completion)
         }
     }
+
+    // MARK: - Streak Helpers
+
+    private var completionDates: [Date] {
+        completions.map(\.date)
+    }
+
+    var currentStreak: Int {
+        StreakCalculator.currentStreak(completionDates: completionDates)
+    }
+
+    var longestStreak: Int {
+        StreakCalculator.longestStreak(completionDates: completionDates)
+    }
+
+    var consistency: Double {
+        StreakCalculator.consistency(completionDates: completionDates, since: createdAt)
+    }
 }

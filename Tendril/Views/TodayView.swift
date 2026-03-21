@@ -7,6 +7,9 @@ struct TodayView: View {
     private var habits: [Habit]
 
     @State private var showingAddHabit = false
+    @State private var showingPaywall = false
+    private let subscriptions = SubscriptionManager.shared
+    private let freeHabitLimit = 3
 
     private var completedCount: Int {
         habits.filter(\.isCompletedToday).count
@@ -25,7 +28,11 @@ struct TodayView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        showingAddHabit = true
+                        if !subscriptions.isPremium && habits.count >= freeHabitLimit {
+                            showingPaywall = true
+                        } else {
+                            showingAddHabit = true
+                        }
                     } label: {
                         Image(systemName: "plus")
                             .fontWeight(.semibold)
@@ -34,6 +41,9 @@ struct TodayView: View {
             }
             .sheet(isPresented: $showingAddHabit) {
                 AddHabitView()
+            }
+            .sheet(isPresented: $showingPaywall) {
+                PaywallView()
             }
         }
     }
@@ -44,13 +54,16 @@ struct TodayView: View {
         ContentUnavailableView {
             Label("No Habits Yet", systemImage: "leaf")
         } description: {
-            Text("Start small. Add your first habit and watch it grow.")
+            Text("Start small. Add your first habit\nand watch it grow.")
         } actions: {
-            Button("Add Habit") {
+            Button {
                 showingAddHabit = true
+            } label: {
+                Text("Add Your First Habit")
+                    .font(TendrilFont.headline())
             }
             .buttonStyle(.borderedProminent)
-            .tint(.green)
+            .tint(.tendrilGreen)
         }
     }
 

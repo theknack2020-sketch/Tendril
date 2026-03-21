@@ -31,35 +31,35 @@
 
 ## Tasks
 
-- [ ] **T01: Xcode project scaffold** `est:30m`
+- [x] **T01: Xcode project scaffold** `est:30m`
   - Why: Foundation for everything. Need SwiftUI app with SwiftData and App Group configured from the start.
   - Files: `Tendril.xcodeproj`, `TendrilApp.swift`, `ContentView.swift`, `Info.plist`
   - Do: Create new Xcode project (SwiftUI, iOS 17+). Add App Group capability (`group.com.tendril.shared`). Configure SwiftData ModelContainer with App Group URL. Set up basic tab view structure (Today, Stats, Settings tabs).
   - Verify: App builds and launches on simulator showing tab bar
   - Done when: Clean build, app launches with 3 empty tabs
 
-- [ ] **T02: Data models** `est:30m`
+- [x] **T02: Data models** `est:30m`
   - Why: Core data layer that everything reads/writes to
   - Files: `Models/Habit.swift`, `Models/HabitCompletion.swift`
   - Do: Create `Habit` model (id UUID, name String, icon String, color String, frequency enum [daily/weekdays/custom], position Int, isArchived Bool, createdAt Date). Create `HabitCompletion` model (id UUID, habit relationship, date Date, completedAt Date). Configure ModelContainer with both models. Ensure container uses App Group shared directory.
   - Verify: App builds with models registered in container
   - Done when: Models compile, container initializes without error
 
-- [ ] **T03: Today view with habit list** `est:1h`
+- [x] **T03: Today view with habit list** `est:1h`
   - Why: The main screen users see every day — must work well
   - Files: `Views/TodayView.swift`, `Views/HabitRowView.swift`
   - Do: Query today's habits from SwiftData. Show each habit as a row with icon, name, and completion circle. Tap circle to toggle completion (insert/delete HabitCompletion for today). Show completion state visually (filled vs empty circle). Empty state when no habits exist ("Add your first habit").
   - Verify: Add habits via debug, tap to complete, state toggles correctly
   - Done when: Habits display, tap toggles completion, visual state matches data
 
-- [ ] **T04: Add & edit habit sheet** `est:45m`
+- [x] **T04: Add & edit habit sheet** `est:45m`
   - Why: Users need to create and customize their habits
   - Files: `Views/AddHabitView.swift`, `Views/IconPickerView.swift`
   - Do: Modal sheet with name field, icon picker (grid of relevant SF Symbols), color picker (preset palette), frequency selector. Save creates new Habit in SwiftData. Edit mode pre-fills existing values. Validation: name required, max 50 chars.
   - Verify: Create habit from sheet, it appears in Today view. Edit habit, changes persist.
   - Done when: Full create and edit flow works, data persists
 
-- [ ] **T05: Delete, reorder, and persistence verification** `est:30m`
+- [x] **T05: Delete, reorder, and persistence verification** `est:30m`
   - Why: Complete CRUD + prove data survives app lifecycle
   - Files: `Views/TodayView.swift` (swipe actions, move support)
   - Do: Add swipe-to-delete on habit rows. Add drag-to-reorder (update position field). Test full lifecycle: create → complete → quit → reopen → verify. Test edge cases: complete same habit twice (idempotent), complete on different days.

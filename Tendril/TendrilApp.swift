@@ -35,6 +35,9 @@ struct TendrilApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .onAppear {
+                    SubscriptionManager.shared.start()
+                }
         }
         .modelContainer(modelContainer)
     }

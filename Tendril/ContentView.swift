@@ -8,12 +8,12 @@ struct ContentView: View {
                     Label("Today", systemImage: "checkmark.circle")
                 }
 
-            StatsPlaceholderView()
+            StatsView()
                 .tabItem {
                     Label("Stats", systemImage: "chart.bar")
                 }
 
-            SettingsPlaceholderView()
+            SettingsView()
                 .tabItem {
                     Label("Settings", systemImage: "gear")
                 }
@@ -22,33 +22,6 @@ struct ContentView: View {
     }
 }
 
-// MARK: - Placeholder Views (replaced in later slices)
-
-struct StatsPlaceholderView: View {
-    var body: some View {
-        NavigationStack {
-            ContentUnavailableView(
-                "Coming Soon",
-                systemImage: "chart.bar",
-                description: Text("Your stats will appear here as you build habits.")
-            )
-            .navigationTitle("Stats")
-        }
-    }
-}
-
-struct SettingsPlaceholderView: View {
-    var body: some View {
-        NavigationStack {
-            ContentUnavailableView(
-                "Coming Soon",
-                systemImage: "gear",
-                description: Text("Settings will be available soon.")
-            )
-            .navigationTitle("Settings")
-        }
-    }
-}
 
 #Preview {
     ContentView()

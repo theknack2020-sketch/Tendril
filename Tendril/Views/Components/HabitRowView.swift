@@ -14,24 +14,7 @@ struct HabitRowView: View {
         } label: {
             HStack(spacing: 14) {
                 // Completion circle
-                ZStack {
-                    Circle()
-                        .strokeBorder(habitColor.opacity(0.3), lineWidth: 2.5)
-                        .frame(width: 30, height: 30)
-
-                    if isCompleted {
-                        Circle()
-                            .fill(habitColor)
-                            .frame(width: 30, height: 30)
-                            .transition(.scale.combined(with: .opacity))
-
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 14, weight: .bold))
-                            .foregroundStyle(.white)
-                            .transition(.scale)
-                    }
-                }
-                .animation(.spring(response: 0.35, dampingFraction: 0.6), value: isCompleted)
+                CompletionCircle(isCompleted: isCompleted, color: habitColor)
 
                 // Habit icon
                 Image(systemName: habit.icon)
@@ -39,13 +22,30 @@ struct HabitRowView: View {
                     .foregroundStyle(habitColor)
                     .frame(width: 28)
 
-                // Habit name
-                Text(habit.name)
-                    .font(.body)
-                    .foregroundStyle(isCompleted ? .secondary : .primary)
-                    .strikethrough(isCompleted, color: .secondary)
+                // Habit name + streak
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(habit.name)
+                        .font(.body)
+                        .foregroundStyle(isCompleted ? .secondary : .primary)
+                        .strikethrough(isCompleted, color: .secondary)
+                }
 
                 Spacer()
+
+                // Streak badge
+                if habit.currentStreak >= 2 {
+                    HStack(spacing: 3) {
+                        Image(systemName: "flame.fill")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                        Text("\(habit.currentStreak)")
+                            .font(.caption.monospacedDigit().bold())
+                            .foregroundStyle(.orange)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(.orange.opacity(0.12), in: Capsule())
+                }
             }
             .contentShape(Rectangle())
         }

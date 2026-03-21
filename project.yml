@@ -22,6 +22,8 @@ targets:
     platform: iOS
     sources:
       - path: Tendril
+        excludes:
+          - "**/.DS_Store"
     resources:
       - path: Tendril/Resources
     settings:
@@ -41,6 +43,7 @@ targets:
     platform: iOS
     sources:
       - path: TendrilWidget
+      - path: Tendril/Models
     info:
       path: TendrilWidget/Info.plist
       properties:

@@ -43,15 +43,15 @@ This milestone is complete only when all are true:
 
 ## Slices
 
-- [ ] **S01: Habit CRUD & Daily Check-in** `risk:high` `depends:[]`
+- [x] **S01: Habit CRUD & Daily Check-in** `risk:high` `depends:[]`
   > After this: User can create habits, tap to complete them, and see them persist across app restarts. SwiftData + App Group pattern proven.
-- [ ] **S02: Streaks & Calendar Heatmap** `risk:medium` `depends:[S01]`
+- [x] **S02: Streaks & Calendar Heatmap** `risk:medium` `depends:[S01]`
   > After this: User sees accurate streak counts and a visual calendar showing their completion history over time.
-- [ ] **S03: Design Polish & Animations** `risk:medium` `depends:[S01]`
+- [x] **S03: Design Polish & Animations** `risk:medium` `depends:[S01]`
   > After this: App feels premium — smooth check-off animations, refined typography, color themes, app icon.
-- [ ] **S04: Widget & Notifications** `risk:medium` `depends:[S01]`
+- [x] **S04: Widget & Notifications** `risk:medium` `depends:[S01]`
   > After this: Home screen widget shows today's habit progress. Daily push notification fires at user-chosen time.
-- [ ] **S05: Paywall & Settings** `risk:low` `depends:[S01,S03]`
+- [x] **S05: Paywall & Settings** `risk:low` `depends:[S01,S03]`
   > After this: User can view subscription options, initiate purchase via StoreKit 2, and configure app settings. App is submission-ready.
 
 ## Boundary Map
