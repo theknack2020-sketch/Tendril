@@ -1,31 +1,34 @@
-Build lasting habits, one day at a time.
+Tendril is the private, ad-free habit tracker that helps you grow — one small step at a time.
 
-Tendril is a calm, mindful habit tracker designed for people who want to grow without the noise. No ads. No accounts. No tracking. Just you and your habits.
+No ads. No tracking. No account required. Your data stays on your device.
 
-GROW YOUR ZEN GARDEN
-Every completed habit nurtures your personal zen garden. Watch it bloom from bare soil to a flourishing landscape as you stay consistent.
+GROW YOUR HABITS LIKE A GARDEN
+Tendril turns your daily habits into a living garden. Every streak waters your plants. Every completed day adds growth. Watch your garden flourish as your habits take root.
 
-TRACK WHAT MATTERS
-Create habits in seconds. Tap to complete. See your streaks, consistency, and progress at a glance with a beautiful GitHub-style heatmap.
+STREAKS THAT MATTER
+Build consecutive-day streaks for each habit. Streak freeze protection saves you on off days. Share beautiful streak cards with friends to stay accountable.
 
-EARN ACHIEVEMENTS
-Unlock 9 milestone badges from your very first check-in to 100-day centurion status. Every step forward counts.
+DAILY CHECK-INS
+Simple, satisfying habit completion with one tap. Color-coded habits, custom icons, and flexible scheduling — daily, weekly, or specific days.
 
-PROTECT YOUR STREAKS
-Life happens. Use streak freezes to protect your progress on days you can't check in. (Premium)
+ACHIEVEMENTS & MILESTONES
+Earn badges as you grow: First Bloom, Week Warrior, 30-Day Master, Garden Keeper. Celebrate your progress with confetti and haptic rewards.
 
 WEEKLY REVIEW
-Get a clear picture of your week — consistency percentage, daily breakdown, and personal highlights.
+Reflect on your week with detailed breakdowns. See which habits stuck, which need attention, and how your consistency improved over time.
+
+STATS & INSIGHTS (Pro)
+Interactive charts show your completion rates, streak history, and progress trends. Calendar heatmap reveals your patterns at a glance.
+
+WIDGET
+Glanceable habit status right on your Home Screen. See today's habits and tap to complete without opening the app.
 
 PRIVACY FIRST
-Your data stays on your device. No accounts required. No analytics. No third-party SDKs. Syncs privately via your iCloud.
+Zero data collection. No analytics SDKs. No third-party tracking. No ads — ever. iCloud sync keeps your habits across devices.
 
-PREMIUM (OPTIONAL)
-• Unlimited habits (free tier: 3)
-• Streak freezes
-• Full analytics
-• Monthly $4.99 · Yearly $29.99 · Lifetime $49.99
+FREE: 3 habits, daily tracking, streaks, garden, achievements, widget.
+PRO: Unlimited habits, advanced stats, weekly review, streak freeze, all themes, CSV export.
 
-Tendril is for the mindful. The intentional. The people who believe small, consistent steps lead to big change.
-
-Start small. Grow daily. Watch your garden bloom.
+Questions? theknack2020@gmail.com
+Privacy Policy: https://theknack2020-sketch.github.io/tendril/privacy/
+Terms of Use: https://theknack2020-sketch.github.io/tendril/terms/

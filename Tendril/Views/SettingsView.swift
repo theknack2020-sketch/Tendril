@@ -3,22 +3,104 @@ import SwiftUI
 struct SettingsView: View {
     @State private var notifications = NotificationManager.shared
     @State private var subscriptions = SubscriptionManager.shared
+    @State private var themeManager = ThemeManager.shared
     @State private var showingPaywall = false
     @State private var showingPrivacyPolicy = false
+    private let healthKit = HealthKitManager.shared
     @State private var reminderDate: Date = {
         var components = DateComponents()
         components.hour = 8
         components.minute = 0
         return Calendar.current.date(from: components) ?? .now
     }()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    private var isRegularWidth: Bool {
+        sizeClass == .regular
+    }
 
     var body: some View {
         NavigationStack {
             Form {
+                // Pro Upgrade Banner (only if not premium)
+                if !subscriptions.isPremium {
+                    Section {
+                        Button {
+                            FeedbackManager.shared.cardPress()
+                            showingPaywall = true
+                        } label: {
+                            HStack(spacing: TendrilSpacing.md) {
+                                ZStack {
+                                    Circle()
+                                        .fill(
+                                            LinearGradient(
+                                                colors: [Color.tendrilGreen.opacity(0.2), Color(red: 0.3, green: 0.6, blue: 0.35).opacity(0.1)],
+                                                startPoint: .topLeading,
+                                                endPoint: .bottomTrailing
+                                            )
+                                        )
+                                        .frame(width: 44, height: 44)
+
+                                    Image(systemName: "crown.fill")
+                                        .font(.system(size: 18))
+                                        .foregroundStyle(
+                                            LinearGradient(
+                                                colors: [.yellow, .orange],
+                                                startPoint: .topLeading,
+                                                endPoint: .bottomTrailing
+                                            )
+                                        )
+                                        .symbolEffect(.pulse, options: .repeating)
+                                }
+                                .accessibilityHidden(true)
+
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text("upgrade_to_premium")
+                                        .font(.system(size: 16, weight: .semibold, design: .rounded))
+                                        .foregroundStyle(.primary)
+                                    Text("unlimited_desc")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+
+                                Spacer()
+
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(.secondary)
+                                    .accessibilityHidden(true)
+                            }
+                            .padding(.vertical, 4)
+                        }
+                        .listRowBackground(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(Color(.secondarySystemGroupedBackground))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .strokeBorder(
+                                            LinearGradient(
+                                                colors: [Color.tendrilGreen.opacity(0.4), Color(red: 0.3, green: 0.6, blue: 0.35).opacity(0.2), Color.tendrilGreen.opacity(0.1)],
+                                                startPoint: .topLeading,
+                                                endPoint: .bottomTrailing
+                                            ),
+                                            lineWidth: 1.5
+                                        )
+                                )
+                                .padding(.horizontal, 2)
+                                .padding(.vertical, 1)
+                        )
+                        .accessibilityLabel("Upgrade to Premium")
+                        .accessibilityHint("Opens subscription options with unlimited habits and more features")
+                    }
+                    .animatedAppear(delay: 0)
+                }
+
                 // Notifications
                 Section {
                     Toggle(String(localized: "daily_reminder"), isOn: $notifications.reminderEnabled)
                         .onChange(of: notifications.reminderEnabled) { _, enabled in
+                            FeedbackManager.shared.selection()
                             if enabled {
                                 Task {
                                     if !notifications.isAuthorized {
@@ -30,6 +112,8 @@ struct SettingsView: View {
                                 notifications.cancelReminder()
                             }
                         }
+                        .accessibilityLabel("Daily reminder")
+                        .accessibilityHint("Sends a daily notification to remind you to complete your habits")
 
                     if notifications.reminderEnabled {
                         DatePicker(
@@ -38,6 +122,7 @@ struct SettingsView: View {
                             displayedComponents: .hourAndMinute
                         )
                         .onChange(of: reminderDate) { _, newDate in
+                            FeedbackManager.shared.selection()
                             let components = Calendar.current.dateComponents([.hour, .minute], from: newDate)
                             Task {
                                 await notifications.updateReminderTime(
@@ -46,82 +131,256 @@ struct SettingsView: View {
                                 )
                             }
                         }
+                        .accessibilityLabel("Reminder time")
+                        .accessibilityHint("Choose the time for your daily reminder")
+                        .transition(.opacity.combined(with: .move(edge: .top)))
                     }
                 } header: {
-                    Text("notifications")
+                    settingSectionHeader(icon: "bell.badge.fill", title: "notifications", color: .blue)
                 } footer: {
                     Text("notification_footer")
                 }
+                .animatedAppear(delay: 0.03)
 
-                // Premium
-                Section {
-                    if subscriptions.isPremium {
-                        Label {
-                            Text("premium_active")
-                                .font(.subheadline.weight(.medium))
-                        } icon: {
-                            Image(systemName: "checkmark.seal.fill")
+                // Apple Health
+                if healthKit.isAvailable {
+                    Section {
+                        HStack(spacing: TendrilSpacing.md) {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .fill(
+                                        LinearGradient(
+                                            colors: [.pink.opacity(0.15), .red.opacity(0.08)],
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
+                                    )
+                                    .frame(width: 36, height: 36)
+
+                                Image(systemName: "heart.fill")
+                                    .font(.system(size: 16))
+                                    .foregroundStyle(.pink)
+                            }
+                            .accessibilityHidden(true)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Apple Health")
+                                    .font(.subheadline.weight(.medium))
+                                Text("Auto-complete habits with health data")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+
+                            Spacer()
+
+                            // Status badge
+                            Text("Connected")
+                                .font(.system(size: 11, weight: .medium, design: .rounded))
                                 .foregroundStyle(.green)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(
+                                    Capsule()
+                                        .fill(.green.opacity(0.12))
+                                )
                         }
-                    } else {
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel("Apple Health integration. Connected. Auto-complete habits with health data.")
+
                         Button {
-                            showingPaywall = true
+                            FeedbackManager.shared.buttonTap()
+                            if let url = URL(string: "x-apple-health://") {
+                                UIApplication.shared.open(url)
+                            }
                         } label: {
-                            Label {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("upgrade_to_premium")
-                                        .font(.subheadline.weight(.medium))
-                                    Text("unlimited_desc")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                            } icon: {
-                                Image(systemName: "leaf.fill")
-                                    .foregroundStyle(.green)
+                            HStack {
+                                Text("Manage in Health App")
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                                Image(systemName: "arrow.up.right")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .accessibilityHidden(true)
                             }
                         }
+                        .accessibilityLabel("Manage Health permissions")
+                        .accessibilityHint("Opens the Apple Health app to manage data sharing")
+                    } header: {
+                        settingSectionHeader(icon: "heart.fill", title: "Health", color: .pink)
                     }
+                    .animatedAppear(delay: 0.05)
+                }
+
+                // Feedback
+                Section {
+                    Toggle("Haptic Feedback", isOn: Binding(
+                        get: { FeedbackManager.shared.isEnabled },
+                        set: { FeedbackManager.shared.setEnabled($0) }
+                    ))
+                    .accessibilityLabel("Haptic feedback")
+                    .accessibilityHint("Enables or disables vibration feedback when interacting with the app")
+
+                    Toggle("Sound Effects", isOn: Binding(
+                        get: { SoundManager.shared.isEnabled },
+                        set: { SoundManager.shared.setEnabled($0) }
+                    ))
+                    .accessibilityLabel("Sound effects")
+                    .accessibilityHint("Enables or disables sound effects for completions and actions")
+                } header: {
+                    settingSectionHeader(icon: "waveform", title: "Feedback", color: .purple)
+                }
+                .animatedAppear(delay: 0.07)
+
+                // Themes
+                Section {
+                    themePickerGrid
+                } header: {
+                    settingSectionHeader(icon: "paintpalette.fill", title: "Appearance", color: .orange)
+                }
+                .animatedAppear(delay: 0.09)
+
+                // Premium Status (if premium)
+                if subscriptions.isPremium {
+                    Section {
+                        HStack(spacing: TendrilSpacing.md) {
+                            Image(systemName: "checkmark.seal.fill")
+                                .font(.title2)
+                                .foregroundStyle(
+                                    LinearGradient(
+                                        colors: [.green, Color.tendrilGreen],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                                .symbolEffect(.pulse, isActive: true)
+                                .accessibilityHidden(true)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("premium_active")
+                                    .font(.subheadline.weight(.semibold))
+                                Text("All features unlocked")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+
+                            Spacer()
+                        }
+                        .padding(.vertical, 2)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel("Premium active. All features unlocked.")
+                    } header: {
+                        settingSectionHeader(icon: "leaf.fill", title: "Subscription", color: .green)
+                    }
+                    .animatedAppear(delay: 0.11)
                 }
 
                 // About
-                Section(String(localized: "about")) {
-                    HStack {
-                        Text("version")
-                        Spacer()
-                        Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
-                            .foregroundStyle(.secondary)
-                    }
+                Section {
+                    // App icon + version card
+                    HStack(spacing: TendrilSpacing.md) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(
+                                    LinearGradient(
+                                        colors: [Color.tendrilGreen.opacity(0.2), Color.tendrilGreen.opacity(0.08)],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                                .frame(width: 48, height: 48)
 
-                    Button {
-                        showingPrivacyPolicy = true
-                    } label: {
-                        HStack {
-                            Text("privacy_policy")
-                                .foregroundStyle(.primary)
-                            Spacer()
-                            Image(systemName: "chevron.right")
+                            Image(systemName: "leaf.fill")
+                                .font(.system(size: 22))
+                                .foregroundStyle(
+                                    LinearGradient(
+                                        colors: [.green, Color.tendrilGreen],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                        }
+                        .accessibilityHidden(true)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Tendril")
+                                .font(.system(size: 16, weight: .semibold, design: .rounded))
+                            Text("Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+
+                        Spacer()
                     }
+                    .padding(.vertical, 2)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("Tendril, version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
+
+                    // Share
+                    Button {
+                        FeedbackManager.shared.light()
+                        shareApp()
+                    } label: {
+                        settingsRow(icon: "square.and.arrow.up", title: "Share Tendril", color: .blue)
+                    }
+                    .accessibilityLabel("Share Tendril")
+                    .accessibilityHint("Share the app with friends")
+
+                    // Rate
+                    Button {
+                        FeedbackManager.shared.light()
+                        rateApp()
+                    } label: {
+                        settingsRow(icon: "star.fill", title: "Rate on App Store", color: .yellow)
+                    }
+                    .accessibilityLabel("Rate on App Store")
+                    .accessibilityHint("Opens the App Store to rate Tendril")
+
+                    // Privacy Policy
+                    Button {
+                        FeedbackManager.shared.light()
+                        showingPrivacyPolicy = true
+                    } label: {
+                        settingsRow(icon: "hand.raised.fill", title: String(localized: "privacy_policy"), color: .indigo)
+                    }
+                    .accessibilityLabel("Privacy Policy")
+                    .accessibilityHint("Opens the privacy policy details")
+                } header: {
+                    settingSectionHeader(icon: "info.circle.fill", title: String(localized: "about"), color: .gray)
                 }
+                .animatedAppear(delay: 0.13)
 
                 // Data
-                Section(String(localized: "your_data")) {
-                    Label {
+                Section {
+                    HStack(spacing: TendrilSpacing.md) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(.green.opacity(0.12))
+                                .frame(width: 36, height: 36)
+
+                            Image(systemName: "lock.shield.fill")
+                                .font(.system(size: 16))
+                                .foregroundStyle(.green)
+                        }
+                        .accessibilityHidden(true)
+
                         VStack(alignment: .leading, spacing: 2) {
                             Text("data_on_device")
-                                .font(.subheadline)
+                                .font(.subheadline.weight(.medium))
                             Text("no_tracking")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
-                    } icon: {
-                        Image(systemName: "lock.shield.fill")
-                            .foregroundStyle(.green)
+
+                        Spacer()
                     }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("Your data stays on your device. No tracking or analytics.")
+                } header: {
+                    settingSectionHeader(icon: "shield.checkered", title: String(localized: "your_data"), color: .green)
                 }
+                .animatedAppear(delay: 0.15)
             }
+            .animation(reduceMotion ? .none : TendrilSpring.interactive, value: notifications.reminderEnabled)
             .navigationTitle(String(localized: "settings"))
             .sheet(isPresented: $showingPaywall) {
                 PaywallView()
@@ -129,6 +388,168 @@ struct SettingsView: View {
             .sheet(isPresented: $showingPrivacyPolicy) {
                 PrivacyPolicyView()
             }
+            .onChange(of: showingPaywall) { _, showing in
+                if showing { FeedbackManager.shared.sheetPresent() }
+            }
+        }
+    }
+
+    // MARK: - Section Header with Accent Bar
+
+    private func settingSectionHeader(icon: String, title: LocalizedStringKey, color: Color) -> some View {
+        HStack(spacing: 6) {
+            RoundedRectangle(cornerRadius: 1.5)
+                .fill(
+                    LinearGradient(
+                        colors: [color, color.opacity(0.5)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .frame(width: 3, height: 14)
+
+            Image(systemName: icon)
+                .font(.system(size: 11))
+                .foregroundStyle(color)
+
+            Text(title)
+        }
+    }
+
+    private func settingSectionHeader(icon: String, title: String, color: Color) -> some View {
+        HStack(spacing: 6) {
+            RoundedRectangle(cornerRadius: 1.5)
+                .fill(
+                    LinearGradient(
+                        colors: [color, color.opacity(0.5)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .frame(width: 3, height: 14)
+
+            Image(systemName: icon)
+                .font(.system(size: 11))
+                .foregroundStyle(color)
+
+            Text(title)
+        }
+    }
+
+    // MARK: - Settings Row Helper
+
+    private func settingsRow(icon: String, title: String, color: Color) -> some View {
+        HStack {
+            Image(systemName: icon)
+                .font(.system(size: 14))
+                .foregroundStyle(color)
+                .frame(width: 24)
+                .accessibilityHidden(true)
+            Text(title)
+                .foregroundStyle(.primary)
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(Color(.tertiaryLabel))
+                .accessibilityHidden(true)
+        }
+    }
+
+    // MARK: - Theme Picker Grid
+
+    private var themePickerGrid: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 5), spacing: 12) {
+            ForEach(TendrilAppTheme.allCases) { theme in
+                let isSelected = themeManager.currentTheme == theme
+                let isLocked = theme.isPro && !subscriptions.isPremium
+
+                Button {
+                    if isLocked {
+                        FeedbackManager.shared.cardPress()
+                        showingPaywall = true
+                    } else {
+                        FeedbackManager.shared.selection()
+                        withAnimation(TendrilSpring.interactive) {
+                            themeManager.setTheme(theme)
+                        }
+                    }
+                } label: {
+                    VStack(spacing: 5) {
+                        ZStack {
+                            // Larger swatch with glow
+                            Circle()
+                                .fill(theme.accent)
+                                .frame(width: 52, height: 52)
+                                .overlay(
+                                    Circle()
+                                        .fill(theme.cardLight)
+                                        .frame(width: 24, height: 24)
+                                )
+                                .shadow(
+                                    color: isSelected ? theme.accent.opacity(0.6) : .clear,
+                                    radius: isSelected ? 10 : 0, x: 0, y: isSelected ? 3 : 0
+                                )
+                                .scaleEffect(isSelected ? 1.1 : 1.0)
+
+                            // Selected ring
+                            if isSelected {
+                                Circle()
+                                    .strokeBorder(.white, lineWidth: 2.5)
+                                    .frame(width: 52, height: 52)
+                                    .scaleEffect(1.1)
+
+                                Image(systemName: "checkmark")
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundStyle(.white)
+                                    .transition(.scale.combined(with: .opacity))
+                            }
+
+                            // Lock overlay
+                            if isLocked {
+                                Circle()
+                                    .fill(.black.opacity(0.4))
+                                    .frame(width: 52, height: 52)
+
+                                Image(systemName: "lock.fill")
+                                    .font(.system(size: 14))
+                                    .foregroundStyle(.white.opacity(0.9))
+                            }
+                        }
+                        .animation(reduceMotion ? .none : TendrilSpring.bouncy, value: isSelected)
+
+                        Text(theme.displayName)
+                            .font(.system(size: 10, weight: isSelected ? .semibold : .medium))
+                            .foregroundStyle(isSelected ? theme.accent : .secondary)
+                            .lineLimit(1)
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(theme.displayName)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .accessibilityHint(
+                    isLocked
+                        ? "Premium theme. Tap to unlock."
+                        : "Select \(theme.displayName) theme"
+                )
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    // MARK: - Actions
+
+    private func shareApp() {
+        guard let url = URL(string: "https://apps.apple.com/app/tendril") else { return }
+        let activityVC = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+           let rootVC = windowScene.windows.first?.rootViewController {
+            rootVC.present(activityVC, animated: true)
+        }
+    }
+
+    private func rateApp() {
+        if let url = URL(string: "https://apps.apple.com/app/tendril?action=write-review") {
+            UIApplication.shared.open(url)
         }
     }
 }

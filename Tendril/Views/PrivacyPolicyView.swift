@@ -58,7 +58,8 @@ struct PrivacyPolicyView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Contact")
                                 .font(.headline)
-                            Text("If you have questions about this privacy policy, please contact us at tendril@ufuk.com")
+                                .accessibilityAddTraits(.isHeader)
+                            Text("If you have questions about this privacy policy, please contact us at theknack2020@gmail.com")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
@@ -74,7 +75,12 @@ struct PrivacyPolicyView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "done")) { dismiss() }
+                    Button(String(localized: "done")) {
+                        FeedbackManager.shared.buttonTap()
+                        dismiss()
+                    }
+                    .accessibilityLabel("Done")
+                    .accessibilityHint("Closes the privacy policy")
                 }
             }
         }
@@ -84,10 +90,12 @@ struct PrivacyPolicyView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.headline)
+                .accessibilityAddTraits(.isHeader)
             Text(body)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
+        .accessibilityElement(children: .combine)
     }
 }
 

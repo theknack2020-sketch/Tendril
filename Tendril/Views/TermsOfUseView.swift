@@ -66,7 +66,7 @@ struct TermsOfUseView: View {
 
                     section(
                         title: "Contact",
-                        body: "For questions about these terms, contact us at tendril@ufuk.com."
+                        body: "For questions about these terms, contact us at theknack2020@gmail.com."
                     )
 
                     Text("Last updated: March 2026")
@@ -79,7 +79,12 @@ struct TermsOfUseView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "done")) { dismiss() }
+                    Button(String(localized: "done")) {
+                        FeedbackManager.shared.buttonTap()
+                        dismiss()
+                    }
+                    .accessibilityLabel("Done")
+                    .accessibilityHint("Closes the terms of use")
                 }
             }
         }
@@ -89,10 +94,12 @@ struct TermsOfUseView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.headline)
+                .accessibilityAddTraits(.isHeader)
             Text(body)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
+        .accessibilityElement(children: .combine)
     }
 }
 

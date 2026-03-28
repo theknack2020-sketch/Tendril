@@ -9,10 +9,7 @@ options:
   developmentLanguage: en
   knownRegions:
     - en
-    - ja
-    - ko
-    - de
-    - pt-BR
+    - Base
 
 settings:
   base:
@@ -42,8 +39,14 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: true
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_NSHealthShareUsageDescription: "Tendril reads your health data to automatically complete habits like steps, water intake, and exercise."
+        INFOPLIST_KEY_NSHealthUpdateUsageDescription: "Tendril may write health data in a future update."
+        ITSAppUsesNonExemptEncryption: false
     entitlements:
       path: Tendril/Tendril.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
 
   TendrilWidget:
     type: app-extension
@@ -67,6 +70,17 @@ targets:
       - target: Tendril
         embed: false
 
+  TendrilScreenshots:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: TendrilScreenshots
+    dependencies:
+      - target: Tendril
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ufuk.tendril.screenshots
+
 schemes:
   Tendril:
     build:
@@ -74,6 +88,10 @@ schemes:
         Tendril: all
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - TendrilScreenshots
     profile:
       config: Release
     archive:

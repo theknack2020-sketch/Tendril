@@ -46,6 +46,7 @@ struct TendrilApp: App {
         WindowGroup {
             if isDemoMode || hasCompletedOnboarding {
                 ContentView()
+                    .environment(\.appTheme, ThemeManager.shared.currentTheme)
                     .onAppear {
                         SubscriptionManager.shared.start()
                     }
@@ -59,9 +60,22 @@ struct TendrilApp: App {
                         }
                     }
             } else {
-                OnboardingView()
+                OnboardingView(isShowing: showOnboardingBinding)
+                    .environment(\.appTheme, ThemeManager.shared.currentTheme)
             }
         }
         .modelContainer(modelContainer)
+    }
+
+    /// Binding that writes to @AppStorage when onboarding is dismissed
+    private var showOnboardingBinding: Binding<Bool> {
+        Binding(
+            get: { !hasCompletedOnboarding },
+            set: { isShowing in
+                if !isShowing {
+                    hasCompletedOnboarding = true
+                }
+            }
+        )
     }
 }

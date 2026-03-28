@@ -19,11 +19,39 @@ final class Habit {
 
     var freezesRemaining: Int = 0
 
+    // MARK: - Timer Properties
+
+    /// Whether this habit has a timed duration (meditation, reading, exercise)
+    var hasDuration: Bool = false
+
+    /// Target duration in seconds
+    var targetDuration: TimeInterval = 0
+
+    /// Display unit for the duration ("minutes" or "seconds")
+    var durationType: String = "minutes"
+
+    // MARK: - HealthKit Properties
+
+    /// The HealthKit metric key (e.g. "stepCount", "dietaryWater"). Nil means manual habit.
+    var healthKitType: String?
+
+    /// The goal value for auto-completion (e.g. 10000 steps, 2000 mL water).
+    var healthKitGoal: Double = 0
+
+    /// Whether this habit auto-completes via HealthKit data.
+    var isHealthKitLinked: Bool {
+        healthKitType != nil
+    }
+
     init(
         name: String,
         icon: String = "circle.fill",
         color: String = "sage",
-        position: Int = 0
+        position: Int = 0,
+        hasDuration: Bool = false,
+        targetDuration: TimeInterval = 0,
+        healthKitType: String? = nil,
+        healthKitGoal: Double = 0
     ) {
         self.id = UUID()
         self.name = name
@@ -32,6 +60,11 @@ final class Habit {
         self.position = position
         self.isArchived = false
         self.createdAt = Date()
+        self.hasDuration = hasDuration
+        self.targetDuration = targetDuration
+        self.durationType = "minutes"
+        self.healthKitType = healthKitType
+        self.healthKitGoal = healthKitGoal
     }
 
     // MARK: - Completion Helpers
@@ -80,5 +113,14 @@ final class Habit {
 
     var consistency: Double {
         StreakCalculator.consistency(completionDates: completionDates, since: createdAt)
+    }
+
+    // MARK: - Duration Helpers
+
+    /// Formatted duration string for display (e.g. "5:00")
+    var formattedDuration: String {
+        let minutes = Int(targetDuration) / 60
+        let seconds = Int(targetDuration) % 60
+        return String(format: "%d:%02d", minutes, seconds)
     }
 }

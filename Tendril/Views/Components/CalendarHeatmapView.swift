@@ -6,6 +6,7 @@ struct CalendarHeatmapView: View {
     let monthsToShow: Int
 
     @State private var selectedDate: Date?
+    @State private var tooltipPosition: CGPoint = .zero
 
     init(habits: [Habit], monthsToShow: Int = 3) {
         self.habits = habits
@@ -39,9 +40,11 @@ struct CalendarHeatmapView: View {
 
     private func cellColor(for ratio: Double) -> Color {
         if ratio == 0 { return Color(.systemGray5) }
-        if ratio < 0.5 { return Color.green.opacity(0.3) }
-        if ratio < 1.0 { return Color.green.opacity(0.6) }
-        return Color.green
+        if ratio < 0.25 { return Color(red: 0.75, green: 0.90, blue: 0.72) }
+        if ratio < 0.50 { return Color(red: 0.55, green: 0.80, blue: 0.50) }
+        if ratio < 0.75 { return Color(red: 0.38, green: 0.68, blue: 0.35) }
+        if ratio < 1.0 { return Color(red: 0.28, green: 0.55, blue: 0.25) }
+        return Color(red: 0.20, green: 0.45, blue: 0.18)
     }
 
     private var weekdays: [String] {
@@ -50,67 +53,116 @@ struct CalendarHeatmapView: View {
         return Array(symbols[(firstWeekday - 1)...]) + Array(symbols[..<(firstWeekday - 1)])
     }
 
+    private let cellSize: CGFloat = 10
+    private let cellSpacing: CGFloat = 3
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             // Weekday labels + grid
             HStack(alignment: .top, spacing: 3) {
                 // Weekday labels
-                VStack(spacing: 3) {
+                VStack(spacing: cellSpacing) {
                     ForEach(Array(weekdays.enumerated()), id: \.offset) { _, day in
                         Text(day)
                             .font(.system(size: 9))
                             .foregroundStyle(.secondary)
-                            .frame(width: 14, height: 14)
+                            .frame(width: 16, height: cellSize)
                     }
                 }
+                .accessibilityHidden(true)
 
                 // Heatmap grid
                 ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHGrid(rows: Array(repeating: GridItem(.fixed(14), spacing: 3), count: 7), spacing: 3) {
+                    LazyHGrid(rows: Array(repeating: GridItem(.fixed(cellSize), spacing: cellSpacing), count: 7), spacing: cellSpacing) {
                         // Pad start to align with correct weekday
                         if let firstDate = dateRange.first {
                             let weekday = calendar.component(.weekday, from: firstDate)
                             let adjustedWeekday = (weekday - calendar.firstWeekday + 7) % 7
                             ForEach(0..<adjustedWeekday, id: \.self) { _ in
-                                Color.clear.frame(width: 14, height: 14)
+                                Color.clear.frame(width: cellSize, height: cellSize)
                             }
                         }
 
                         ForEach(dateRange, id: \.self) { date in
                             let ratio = completionRatio(for: date)
                             let isToday = calendar.isDateInToday(date)
+                            let isSelected = selectedDate.map { calendar.isDate($0, inSameDayAs: date) } ?? false
 
-                            RoundedRectangle(cornerRadius: 2)
+                            RoundedRectangle(cornerRadius: 2.5)
                                 .fill(cellColor(for: ratio))
-                                .frame(width: 14, height: 14)
+                                .frame(width: cellSize, height: cellSize)
+                                .shadow(
+                                    color: ratio == 1.0 ? .green.opacity(0.2) : .clear,
+                                    radius: 3, x: 0, y: 1
+                                )
                                 .overlay {
                                     if isToday {
-                                        RoundedRectangle(cornerRadius: 2)
-                                            .strokeBorder(.primary.opacity(0.4), lineWidth: 1)
+                                        RoundedRectangle(cornerRadius: 2.5)
+                                            .strokeBorder(
+                                                AngularGradient(
+                                                    colors: [.tendrilGreen, .tendrilGreen.opacity(0.5), .tendrilGreen],
+                                                    center: .center
+                                                ),
+                                                lineWidth: 1.5
+                                            )
+                                    } else if isSelected {
+                                        RoundedRectangle(cornerRadius: 2.5)
+                                            .strokeBorder(.primary.opacity(0.5), lineWidth: 1)
                                     }
                                 }
+                                .scaleEffect(isSelected ? 1.3 : 1.0)
+                                .animation(.spring(duration: 0.2, bounce: 0.3), value: isSelected)
                                 .onTapGesture {
-                                    selectedDate = date
+                                    FeedbackManager.shared.selection()
+                                    withAnimation(TendrilSpring.interactive) {
+                                        if isSelected {
+                                            selectedDate = nil
+                                        } else {
+                                            selectedDate = date
+                                        }
+                                    }
                                 }
+                                .accessibilityLabel("\(date.formatted(.dateTime.month().day())): \(Int(ratio * 100)) percent")
                         }
                     }
                 }
                 .defaultScrollAnchor(.trailing)
             }
 
-            // Selected date detail
+            // Tooltip for selected date
             if let selected = selectedDate {
-                HStack {
-                    Text(selected.formatted(.dateTime.month().day().weekday(.wide)))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                let ratio = completionRatio(for: selected)
+                HStack(spacing: TendrilSpacing.sm) {
+                    RoundedRectangle(cornerRadius: 2.5)
+                        .fill(cellColor(for: ratio))
+                        .frame(width: 12, height: 12)
+
+                    Text(selected.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.primary)
+
                     Spacer()
-                    let ratio = completionRatio(for: selected)
-                    Text("\(Int(ratio * 100))%")
-                        .font(.caption.bold())
-                        .foregroundStyle(ratio == 1.0 ? .green : .secondary)
+
+                    HStack(spacing: 4) {
+                        Text("\(Int(ratio * 100))%")
+                            .font(.caption.bold())
+                            .foregroundStyle(ratio == 1.0 ? .green : ratio > 0 ? .orange : .secondary)
+                            .contentTransition(.numericText())
+                        Text("completed")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
                 }
-                .padding(.top, 4)
+                .padding(.horizontal, TendrilSpacing.md)
+                .padding(.vertical, TendrilSpacing.sm)
+                .background(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(.ultraThinMaterial)
+                        .shadow(color: .black.opacity(0.08), radius: 4, x: 0, y: 2)
+                )
+                .transition(.opacity.combined(with: .move(edge: .top)))
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("\(selected.formatted(.dateTime.month().day().weekday(.wide))): \(Int(ratio * 100)) percent completed")
             }
 
             // Legend
@@ -118,7 +170,7 @@ struct CalendarHeatmapView: View {
                 Text("Less")
                     .font(.system(size: 9))
                     .foregroundStyle(.secondary)
-                ForEach([0.0, 0.3, 0.6, 1.0], id: \.self) { ratio in
+                ForEach([0.0, 0.25, 0.5, 0.75, 1.0], id: \.self) { ratio in
                     RoundedRectangle(cornerRadius: 2)
                         .fill(cellColor(for: ratio))
                         .frame(width: 12, height: 12)
@@ -127,6 +179,8 @@ struct CalendarHeatmapView: View {
                     .font(.system(size: 9))
                     .foregroundStyle(.secondary)
             }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Legend: from less completions to more completions")
         }
     }
 }
