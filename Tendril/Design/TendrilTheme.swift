@@ -265,7 +265,13 @@ enum TendrilGradient {
 
     /// Onboarding page background gradient
     static let onboardingBackground = LinearGradient(
-        colors: [Color(.systemBackground), Color.tendrilGreen.opacity(0.05)],
+        colors: {
+            #if os(watchOS)
+            return [Color.black, Color.tendrilGreen.opacity(0.05)]
+            #else
+            return [Color(.systemBackground), Color.tendrilGreen.opacity(0.05)]
+            #endif
+        }(),
         startPoint: .top,
         endPoint: .bottom
     )
@@ -295,15 +301,22 @@ enum TendrilGradient {
     }
 
     /// Paywall hero gradient
-    static let paywallHero = LinearGradient(
-        colors: [
-            Color.tendrilGreen.opacity(0.15),
-            Color(red: 0.35, green: 0.55, blue: 0.35).opacity(0.08),
-            Color(.systemGroupedBackground)
-        ],
-        startPoint: .top,
-        endPoint: .bottom
-    )
+    static let paywallHero: LinearGradient = {
+        #if os(watchOS)
+        let bgColor = Color.black
+        #else
+        let bgColor = Color(.systemGroupedBackground)
+        #endif
+        return LinearGradient(
+            colors: [
+                Color.tendrilGreen.opacity(0.15),
+                Color(red: 0.35, green: 0.55, blue: 0.35).opacity(0.08),
+                bgColor,
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+    }()
 }
 
 // MARK: - Spring Presets
