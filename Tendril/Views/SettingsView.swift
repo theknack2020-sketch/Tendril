@@ -6,6 +6,7 @@ struct SettingsView: View {
     @State private var themeManager = ThemeManager.shared
     @State private var showingPaywall = false
     @State private var showingPrivacyPolicy = false
+    @State private var showingPrograms = false
     private let healthKit = HealthKitManager.shared
     @State private var reminderDate: Date = {
         var components = DateComponents()
@@ -13,6 +14,7 @@ struct SettingsView: View {
         components.minute = 0
         return Calendar.current.date(from: components) ?? .now
     }()
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -95,6 +97,47 @@ struct SettingsView: View {
                     }
                     .animatedAppear(delay: 0)
                 }
+
+                // Habit Programs
+                Section {
+                    Button {
+                        FeedbackManager.shared.buttonTap()
+                        showingPrograms = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "sparkles")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(Color.tendrilGreen)
+                                .frame(width: 28)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(String(localized: "Habit Programs"))
+                                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                    .foregroundStyle(.primary)
+                                Text(String(localized: "Curated routines to get started fast"))
+                                    .font(.system(size: 12, design: .rounded))
+                                    .foregroundStyle(.secondary)
+                            }
+
+                            Spacer()
+
+                            Text("\(ProgramLibrary.all.count)")
+                                .font(.system(size: 13, weight: .bold, design: .rounded).monospacedDigit())
+                                .foregroundStyle(Color.tendrilGreen)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(Color.tendrilGreen.opacity(0.1), in: Capsule())
+
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Browse habit programs")
+                    .accessibilityHint("Opens curated habit routines")
+                }
+                .animatedAppear(delay: 0.03)
 
                 // Notifications
                 Section {
@@ -388,6 +431,9 @@ struct SettingsView: View {
             .sheet(isPresented: $showingPrivacyPolicy) {
                 PrivacyPolicyView()
             }
+            .sheet(isPresented: $showingPrograms) {
+                ProgramBrowserView()
+            }
             .onChange(of: showingPaywall) { _, showing in
                 if showing { FeedbackManager.shared.sheetPresent() }
             }
@@ -542,7 +588,8 @@ struct SettingsView: View {
         guard let url = URL(string: "https://apps.apple.com/app/tendril") else { return }
         let activityVC = UIActivityViewController(activityItems: [url], applicationActivities: nil)
         if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-           let rootVC = windowScene.windows.first?.rootViewController {
+           let rootVC = windowScene.windows.first?.rootViewController
+        {
             rootVC.present(activityVC, animated: true)
         }
     }
