@@ -178,10 +178,19 @@ struct MediumWidgetView: View {
     }
 }
 
-// MARK: - Widget Configuration
+// MARK: - Widget Bundle
 
 @main
-struct TendrilWidgetBundle: Widget {
+struct TendrilWidgetBundle: WidgetBundle {
+    var body: some Widget {
+        TendrilHomeWidget()
+        HabitProgressLiveActivity()
+    }
+}
+
+// MARK: - Home Screen Widget
+
+struct TendrilHomeWidget: Widget {
     let kind: String = "TendrilWidget"
 
     var body: some WidgetConfiguration {

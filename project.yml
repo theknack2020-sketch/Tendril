@@ -48,6 +48,7 @@ targets:
         INFOPLIST_KEY_NSHealthUpdateUsageDescription: "Tendril may write health data in a future update."
         ITSAppUsesNonExemptEncryption: false
         TELEMETRYDECK_APP_ID: $(TELEMETRYDECK_APP_ID)
+        NSSupportsLiveActivities: true
     dependencies:
       - package: TelemetryDeck
     entitlements:
