@@ -1,12 +1,16 @@
+import SwiftData
 import SwiftUI
 
 struct SettingsView: View {
+    @Query(filter: #Predicate<Habit> { !$0.isArchived }, sort: \Habit.position)
+    private var habits: [Habit]
     @State private var notifications = NotificationManager.shared
     @State private var subscriptions = SubscriptionManager.shared
     @State private var themeManager = ThemeManager.shared
     @State private var showingPaywall = false
     @State private var showingPrivacyPolicy = false
     @State private var showingPrograms = false
+    @State private var showingAccountability = false
     private let healthKit = HealthKitManager.shared
     @State private var reminderDate: Date = {
         var components = DateComponents()
@@ -138,6 +142,40 @@ struct SettingsView: View {
                     .accessibilityHint("Opens curated habit routines")
                 }
                 .animatedAppear(delay: 0.03)
+
+                // Accountability
+                Section {
+                    Button {
+                        FeedbackManager.shared.buttonTap()
+                        showingAccountability = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "person.2.fill")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(.orange)
+                                .frame(width: 28)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Accountability")
+                                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                    .foregroundStyle(.primary)
+                                Text("Share progress with partners")
+                                    .font(.system(size: 12, design: .rounded))
+                                    .foregroundStyle(.secondary)
+                            }
+
+                            Spacer()
+
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Accountability partners")
+                    .accessibilityHint("Share weekly progress with friends")
+                }
+                .animatedAppear(delay: 0.05)
 
                 // Notifications
                 Section {
@@ -433,6 +471,9 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showingPrograms) {
                 ProgramBrowserView()
+            }
+            .sheet(isPresented: $showingAccountability) {
+                AccountabilityView(habits: habits)
             }
             .onChange(of: showingPaywall) { _, showing in
                 if showing { FeedbackManager.shared.sheetPresent() }
