@@ -6,6 +6,9 @@ struct TendrilApp: App {
     let modelContainer: ModelContainer
 
     init() {
+        // TelemetryDeck — privacy-first analytics & crash reporting
+        TelemetryService.initialize()
+
         let schema = Schema([Habit.self, HabitCompletion.self, StreakFreeze.self])
 
         let groupURL = FileManager.default.containerURL(
@@ -49,6 +52,7 @@ struct TendrilApp: App {
                     .environment(\.appTheme, ThemeManager.shared.currentTheme)
                     .onAppear {
                         SubscriptionManager.shared.start()
+                        TelemetryService.appLaunched()
                     }
                     .task {
                         if isDemoMode {

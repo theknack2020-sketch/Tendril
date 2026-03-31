@@ -16,9 +16,14 @@ settings:
     SWIFT_VERSION: "6.0"
     DEVELOPMENT_TEAM: "99H9NJ6Z6J"
     GENERATE_INFOPLIST_FILE: true
-    CURRENT_PROJECT_VERSION: 1
+    CURRENT_PROJECT_VERSION: 2
     MARKETING_VERSION: "1.0.0"
     SWIFT_STRICT_CONCURRENCY: complete
+
+packages:
+  TelemetryDeck:
+    url: https://github.com/TelemetryDeck/SwiftSDK
+    from: "2.0.0"
 
 targets:
   Tendril:
@@ -42,6 +47,9 @@ targets:
         INFOPLIST_KEY_NSHealthShareUsageDescription: "Tendril reads your health data to automatically complete habits like steps, water intake, and exercise."
         INFOPLIST_KEY_NSHealthUpdateUsageDescription: "Tendril may write health data in a future update."
         ITSAppUsesNonExemptEncryption: false
+        TELEMETRYDECK_APP_ID: $(TELEMETRYDECK_APP_ID)
+    dependencies:
+      - package: TelemetryDeck
     entitlements:
       path: Tendril/Tendril.entitlements
       properties:

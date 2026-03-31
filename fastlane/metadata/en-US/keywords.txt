@@ -1,1 +1,1 @@
-routine,daily,tracker,atomic,build,check,goal,wellness,self care,journal,progress,remind,focus,calm
+routine,daily,goal,wellness,log,remind,focus,calm,health,water,steps,plant,morning,grow,freeze,timer

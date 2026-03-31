@@ -1,34 +1,75 @@
-Tendril is the private, ad-free habit tracker that helps you grow — one small step at a time.
+Tendril is the private, ad-free habit tracker that helps you grow — one small step at a time. Watch your daily habits blossom into a zen garden.
 
 No ads. No tracking. No account required. Your data stays on your device.
 
 GROW YOUR HABITS LIKE A GARDEN
-Tendril turns your daily habits into a living garden. Every streak waters your plants. Every completed day adds growth. Watch your garden flourish as your habits take root.
+Tendril turns your daily habits into a living zen garden. Every streak waters your plants. Every completed day adds growth. Watch your garden flourish from a bare patch to a thriving sanctuary as your habits take root and grow stronger.
+
+Your garden stage reflects your real consistency:
+- Seedling: just getting started
+- Sprouting: habits are taking hold
+- Growing: momentum is building
+- Flourishing: your garden — and your habits — are thriving
+
+ONE-TAP CHECK-INS
+Simple, satisfying habit completion with one tap. Color-coded habits with custom icons make your daily routine beautiful. Flexible scheduling — daily, specific days, or custom frequency. Each completion triggers rewarding haptic feedback and sounds.
+
+APPLE HEALTH AUTO-TRACKING
+Connect habits to Apple Health and let Tendril track them automatically:
+- Steps: set a daily goal and watch it complete as you walk
+- Water intake: track hydration effortlessly
+- Exercise: workouts from your Apple Watch count automatically
+No manual logging needed for health habits.
+
+BUILT-IN TIMER
+For habits that need dedicated time — meditation, reading, exercise — Tendril includes a built-in timer. Set your target duration, start the timer, and the habit completes automatically when time is up.
 
 STREAKS THAT MATTER
-Build consecutive-day streaks for each habit. Streak freeze protection saves you on off days. Share beautiful streak cards with friends to stay accountable.
+Build consecutive-day streaks for each habit. Streak freeze protection saves you on off days so one missed day does not erase weeks of progress. Share beautiful streak cards with friends to stay accountable.
 
-DAILY CHECK-INS
-Simple, satisfying habit completion with one tap. Color-coded habits, custom icons, and flexible scheduling — daily, weekly, or specific days.
-
-ACHIEVEMENTS & MILESTONES
-Earn badges as you grow: First Bloom, Week Warrior, 30-Day Master, Garden Keeper. Celebrate your progress with confetti and haptic rewards.
+ACHIEVEMENTS AND MILESTONES
+Earn badges as you grow: First Bloom, Week Warrior, 30-Day Master, Garden Keeper, and more. Celebrate your progress with confetti animations and haptic rewards. Achievements appear in your profile for lasting motivation.
 
 WEEKLY REVIEW
-Reflect on your week with detailed breakdowns. See which habits stuck, which need attention, and how your consistency improved over time.
+Reflect on your week with detailed breakdowns. See which habits stuck, which need attention, and how your consistency improved over time. Weekly review helps you adjust your routine for better results.
 
-STATS & INSIGHTS (Pro)
-Interactive charts show your completion rates, streak history, and progress trends. Calendar heatmap reveals your patterns at a glance.
+STATS AND INSIGHTS (Pro)
+Interactive charts show your completion rates, streak history, and progress trends. Calendar heatmap reveals your patterns at a glance — see exactly which days you show up and which need work.
 
 WIDGET
-Glanceable habit status right on your Home Screen. See today's habits and tap to complete without opening the app.
+Glanceable habit status right on your Home Screen. See today's habits and complete them with a tap — no need to open the app. Small, medium, and large widget sizes available.
 
 PRIVACY FIRST
-Zero data collection. No analytics SDKs. No third-party tracking. No ads — ever. iCloud sync keeps your habits across devices.
+Zero data collection. No analytics SDKs. No third-party tracking. No ads — ever. Your habits are stored locally with optional iCloud sync across your devices.
 
-FREE: 3 habits, daily tracking, streaks, garden, achievements, widget.
-PRO: Unlimited habits, advanced stats, weekly review, streak freeze, all themes, CSV export.
+FREE
+- 3 active habits
+- Daily tracking with streaks
+- Zen garden visualization
+- Achievement badges
+- Home Screen widget
+- Apple Health integration
+- Smart reminders
+
+PRO
+- Unlimited habits
+- Advanced stats and charts
+- Calendar heatmap
+- Weekly review
+- Streak freeze protection
+- Premium themes
+- CSV data export
+- All achievements unlocked
+
+SUBSCRIPTION INFO
+Tendril Pro is available as an auto-renewable subscription:
+- Annual: $9.99/year (with free trial)
+- Lifetime: one-time purchase available
+
+Payment is charged to your Apple ID account at confirmation of purchase. Subscription automatically renews unless canceled at least 24 hours before the end of the current period. You can manage and cancel your subscriptions in your Apple ID account settings.
 
 Questions? theknack2020@gmail.com
-Privacy Policy: https://theknack2020-sketch.github.io/tendril/privacy/
-Terms of Use: https://theknack2020-sketch.github.io/tendril/terms/
+Privacy Policy: https://theknack2020-sketch.github.io/Tendril/privacy/
+Terms of Use: https://theknack2020-sketch.github.io/Tendril/terms/
+
+Grow your habits. Grow your garden. Grow yourself.

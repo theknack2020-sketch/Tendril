@@ -30,6 +30,11 @@ final class Habit {
     /// Display unit for the duration ("minutes" or "seconds")
     var durationType: String = "minutes"
 
+    // MARK: - Time Block
+
+    /// Time of day grouping: "morning", "afternoon", "evening", or "anytime"
+    var timeBlock: String = "anytime"
+
     // MARK: - HealthKit Properties
 
     /// The HealthKit metric key (e.g. "stepCount", "dietaryWater"). Nil means manual habit.

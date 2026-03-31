@@ -23,3 +23,15 @@ icon-drafts/
 # Fastlane secrets
 fastlane/AuthKey_*.p8
 fastlane/api_key.json
+
+# App Store screenshots (large PNGs, don't track in git)
+fastlane/screenshots/
+
+# Screenshots (large binary, managed via ASC)
+screenshots/raw/
+screenshots/final/
+screenshots/drafts/
+build_output/
+build/
+DerivedData/
+screenshots/appstore_new/

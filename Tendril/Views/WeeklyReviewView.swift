@@ -200,6 +200,8 @@ struct WeeklyReviewView: View {
                 .animatedAppear(delay: 0.2)
             highlightsSection
                 .animatedAppear(delay: 0.25)
+            moodTrendSection
+                .animatedAppear(delay: 0.28)
             encouragementCard
                 .animatedAppear(delay: 0.3)
         }
@@ -534,6 +536,110 @@ struct WeeklyReviewView: View {
         )
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(encouragementTitle). \(encouragement)")
+    }
+
+    // MARK: - Mood Trend
+
+    private var moodTrendSection: some View {
+        let moodData = weeklyMoodData
+        let hasMoodData = !moodData.isEmpty
+
+        return VStack(alignment: .leading, spacing: TendrilSpacing.md) {
+            HStack(spacing: 8) {
+                Image(systemName: "face.smiling")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Color.tendrilGreen)
+                Text("Mood Trend")
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+            }
+
+            if hasMoodData {
+                // Daily mood dots
+                HStack(spacing: 8) {
+                    ForEach(weekDays, id: \.self) { day in
+                        VStack(spacing: 6) {
+                            if let avgMood = averageMood(for: day) {
+                                Text(avgMood.emoji)
+                                    .font(.system(size: 20))
+                            } else {
+                                Circle()
+                                    .fill(Color(.quaternarySystemFill))
+                                    .frame(width: 20, height: 20)
+                            }
+                            Text(dayLabel(day))
+                                .font(.system(size: 10, weight: .medium, design: .rounded))
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .accessibilityLabel("\(dayLabel(day)): \(averageMood(for: day)?.label ?? "no mood")")
+                    }
+                }
+
+                // Average mood
+                if let avg = weeklyAverageMood {
+                    HStack(spacing: 8) {
+                        Text(avg.emoji)
+                            .font(.title3)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(String(localized: "Weekly average: \(avg.label)"))
+                                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            Text(String(localized: "\(moodData.count) mood entries this week"))
+                                .font(.system(size: 11, design: .rounded))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(.top, 4)
+                }
+            } else {
+                HStack(spacing: 8) {
+                    Image(systemName: "face.dashed")
+                        .font(.title2)
+                        .foregroundStyle(.secondary.opacity(0.5))
+                    Text(String(localized: "Complete habits and log your mood to see trends here"))
+                        .font(.system(size: 13, design: .rounded))
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.vertical, 8)
+            }
+        }
+        .padding(TendrilSpacing.lg)
+        .background(cardBackground)
+    }
+
+    /// All completions with mood data from this week
+    private var weeklyMoodData: [(date: Date, mood: Mood)] {
+        habits.flatMap(\.completions)
+            .filter { completion in
+                guard let moodStr = completion.mood,
+                      let mood = Mood(rawValue: moodStr) else { return false }
+                return weekDays.contains { calendar.isDate($0, inSameDayAs: completion.date) }
+            }
+            .compactMap { completion in
+                guard let mood = Mood(rawValue: completion.mood ?? "") else { return nil }
+                return (date: completion.date, mood: mood)
+            }
+    }
+
+    /// Average mood for a specific day
+    private func averageMood(for day: Date) -> Mood? {
+        let dayMoods = weeklyMoodData.filter { calendar.isDate($0.date, inSameDayAs: day) }
+        guard !dayMoods.isEmpty else { return nil }
+        let avgScore = dayMoods.map(\.mood.score).reduce(0, +) / Double(dayMoods.count)
+        return Mood.fromScore(avgScore)
+    }
+
+    /// Overall weekly average mood
+    private var weeklyAverageMood: Mood? {
+        let data = weeklyMoodData
+        guard !data.isEmpty else { return nil }
+        let avgScore = data.map(\.mood.score).reduce(0, +) / Double(data.count)
+        return Mood.fromScore(avgScore)
+    }
+
+    private func dayLabel(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "EEE"
+        return formatter.string(from: date).prefix(2).uppercased()
     }
 
     // MARK: - Helpers

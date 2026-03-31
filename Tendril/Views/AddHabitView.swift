@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct AddHabitView: View {
     @Environment(\.modelContext) private var modelContext
@@ -18,6 +18,7 @@ struct AddHabitView: View {
     @State private var showingPaywall = false
     @State private var hasDuration: Bool = false
     @State private var selectedDuration: TimeInterval = 300 // 5 min default
+    @State private var selectedTimeBlock: TimeBlock = .anytime
 
     // HealthKit linking state
     @State private var selectedHealthMetric: String = "" // "" = Manual
@@ -29,11 +30,16 @@ struct AddHabitView: View {
     private let freeHabitLimit = 3
 
     private let durationOptions: [TimeInterval] = [
-        60, 120, 300, 600, 900, 1200, 1800, 2700, 3600
+        60, 120, 300, 600, 900, 1200, 1800, 2700, 3600,
     ]
 
-    private var isEditing: Bool { editingHabit != nil }
-    private var isValid: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty }
+    private var isEditing: Bool {
+        editingHabit != nil
+    }
+
+    private var isValid: Bool {
+        !name.trimmingCharacters(in: .whitespaces).isEmpty
+    }
 
     private var isAtFreeLimit: Bool {
         !isEditing && !subscriptions.isPremium && existingHabits.count >= freeHabitLimit
@@ -84,6 +90,7 @@ struct AddHabitView: View {
                     selectedDuration = habit.targetDuration > 0 ? habit.targetDuration : 300
                     selectedHealthMetric = habit.healthKitType ?? ""
                     healthKitGoal = habit.healthKitGoal
+                    selectedTimeBlock = TimeBlock(rawValue: habit.timeBlock) ?? .anytime
                 }
             }
             .sheet(isPresented: $showingPaywall) {
@@ -220,6 +227,51 @@ struct AddHabitView: View {
             .listRowBackground(glassRowBackground)
             .animatedAppear(delay: 0.1)
 
+            // Time Block
+            Section {
+                HStack(spacing: 4) {
+                    ForEach(TimeBlock.allCases) { block in
+                        Button {
+                            FeedbackManager.shared.selection()
+                            withAnimation(TendrilSpring.interactive) {
+                                selectedTimeBlock = block
+                            }
+                        } label: {
+                            VStack(spacing: 4) {
+                                Image(systemName: block.icon)
+                                    .font(.system(size: 16))
+                                    .foregroundStyle(selectedTimeBlock == block ? block.color : .secondary)
+                                Text(block.displayName)
+                                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                                    .foregroundStyle(selectedTimeBlock == block ? .primary : .secondary)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .fill(selectedTimeBlock == block
+                                        ? block.color.opacity(0.12)
+                                        : Color(.tertiarySystemFill))
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .strokeBorder(
+                                        selectedTimeBlock == block ? block.color.opacity(0.4) : .clear,
+                                        lineWidth: 1.5
+                                    )
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(block.displayName)
+                        .accessibilityAddTraits(selectedTimeBlock == block ? .isSelected : [])
+                    }
+                }
+            } header: {
+                Text("Time of Day")
+            }
+            .listRowBackground(glassRowBackground)
+            .animatedAppear(delay: 0.12)
+
             // Timed Habit
             Section {
                 Toggle(isOn: $hasDuration) {
@@ -238,7 +290,7 @@ struct AddHabitView: View {
                 }
                 .onChange(of: hasDuration) { _, newValue in
                     FeedbackManager.shared.selection()
-                    if newValue && selectedDuration == 0 {
+                    if newValue, selectedDuration == 0 {
                         selectedDuration = 300
                     }
                 }
@@ -327,7 +379,8 @@ struct AddHabitView: View {
                     }
 
                     if !selectedHealthMetric.isEmpty,
-                       let metric = HealthKitManager.metric(for: selectedHealthMetric) {
+                       let metric = HealthKitManager.metric(for: selectedHealthMetric)
+                    {
                         HStack {
                             Text("Daily Goal")
                             Spacer()
@@ -414,7 +467,7 @@ struct AddHabitView: View {
             .animatedAppear(delay: 0.25)
 
             // Habit count indicator for free users
-            if !subscriptions.isPremium && !isEditing {
+            if !subscriptions.isPremium, !isEditing {
                 Section {
                     HStack {
                         Image(systemName: "info.circle")
@@ -454,6 +507,7 @@ struct AddHabitView: View {
             habit.targetDuration = hasDuration ? selectedDuration : 0
             habit.healthKitType = selectedHealthMetric.isEmpty ? nil : selectedHealthMetric
             habit.healthKitGoal = healthKitGoal
+            habit.timeBlock = selectedTimeBlock.rawValue
         } else {
             let descriptor = FetchDescriptor<Habit>(sortBy: [SortDescriptor(\Habit.position, order: .reverse)])
             let maxPosition = (try? modelContext.fetch(descriptor).first?.position) ?? -1
@@ -468,6 +522,7 @@ struct AddHabitView: View {
                 healthKitType: selectedHealthMetric.isEmpty ? nil : selectedHealthMetric,
                 healthKitGoal: healthKitGoal
             )
+            habit.timeBlock = selectedTimeBlock.rawValue
             modelContext.insert(habit)
         }
 

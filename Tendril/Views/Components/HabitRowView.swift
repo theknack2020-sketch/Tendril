@@ -11,6 +11,7 @@ struct HabitRowView: View {
     @State private var editingHabit: Habit?
     @State private var showingShareSheet = false
     @State private var showingTimer = false
+    @State private var showingMoodPicker = false
 
     var body: some View {
         Button {
@@ -63,6 +64,25 @@ struct HabitRowView: View {
         }
         .sheet(isPresented: $showingTimer) {
             TimerView(habit: habit)
+        }
+        .popover(isPresented: $showingMoodPicker) {
+            MoodPickerView(
+                habitName: habit.name,
+                onSelect: { mood in
+                    // Save mood to today's completion
+                    let calendar = Calendar.current
+                    if let completion = habit.completions.first(where: {
+                        calendar.isDate($0.date, inSameDayAs: Date())
+                    }) {
+                        completion.mood = mood.rawValue
+                    }
+                    showingMoodPicker = false
+                },
+                onSkip: {
+                    showingMoodPicker = false
+                }
+            )
+            .presentationCompactAdaptation(.popover)
         }
         .onAppear {
             isCompleted = habit.isCompletedToday
@@ -309,6 +329,10 @@ struct HabitRowView: View {
         if !wasCompleted {
             FeedbackManager.shared.completionHaptic()
             SoundManager.shared.playComplete()
+
+            // Show mood picker after completion
+            showingMoodPicker = true
+
             if habit.currentStreak > 0 && habit.currentStreak % 7 == 0 {
                 Task {
                     try? await Task.sleep(for: .milliseconds(300))

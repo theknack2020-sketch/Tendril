@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct TodayView: View {
     @Environment(\.modelContext) private var modelContext
@@ -56,7 +56,7 @@ struct TodayView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         FeedbackManager.shared.buttonTap()
-                        if !subscriptions.isPremium && habits.count >= freeHabitLimit {
+                        if !subscriptions.isPremium, habits.count >= freeHabitLimit {
                             showingPaywall = true
                         } else {
                             showingAddHabit = true
@@ -86,7 +86,7 @@ struct TodayView: View {
                 if showing { FeedbackManager.shared.sheetPresent() }
             }
             .onChange(of: completedCount) { oldCount, newCount in
-                if newCount == habits.count && !habits.isEmpty && oldCount < newCount {
+                if newCount == habits.count, !habits.isEmpty, oldCount < newCount {
                     showAllDoneCelebration = true
                     FeedbackManager.shared.allDoneHaptic()
                     SoundManager.shared.playCelebration()
@@ -190,7 +190,7 @@ struct TodayView: View {
                         LinearGradient(
                             colors: [
                                 Color.tendrilGreen.opacity(0.06),
-                                Color.tendrilCream.opacity(0.3)
+                                Color.tendrilCream.opacity(0.3),
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
@@ -276,13 +276,64 @@ struct TodayView: View {
     // MARK: - Habit Stack (Compact Width)
 
     private var habitStack: some View {
-        LazyVStack(spacing: 8) {
-            ForEach(Array(habits.enumerated()), id: \.element.id) { index, habit in
-                HabitRowView(habit: habit)
-                    .animatedAppear(delay: Double(index) * 0.05)
+        LazyVStack(spacing: 16) {
+            // Group habits by time block
+            let grouped = groupedHabits
+            let blockOrder: [TimeBlock] = [.morning, .afternoon, .evening, .anytime]
+
+            ForEach(blockOrder) { block in
+                if let blockHabits = grouped[block], !blockHabits.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        // Time block header
+                        if grouped.keys.count > 1 || block != .anytime {
+                            HStack(spacing: 6) {
+                                Image(systemName: block.icon)
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(block.color)
+                                Text(block.displayName)
+                                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                                    .foregroundStyle(block.color)
+
+                                if block.isCurrentBlock, block != .anytime {
+                                    Text("NOW")
+                                        .font(.system(size: 9, weight: .heavy, design: .rounded))
+                                        .foregroundStyle(.white)
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 2)
+                                        .background(Capsule().fill(block.color))
+                                }
+
+                                Spacer()
+
+                                let doneCount = blockHabits.filter(\.isCompletedToday).count
+                                Text("\(doneCount)/\(blockHabits.count)")
+                                    .font(.system(size: 12, weight: .medium, design: .rounded).monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                                    .contentTransition(.numericText())
+                            }
+                            .padding(.horizontal, 4)
+                            .accessibilityLabel("\(block.displayName) habits: \(blockHabits.filter(\.isCompletedToday).count) of \(blockHabits.count) done")
+                        }
+
+                        ForEach(Array(blockHabits.enumerated()), id: \.element.id) { index, habit in
+                            HabitRowView(habit: habit)
+                                .animatedAppear(delay: Double(index) * 0.05)
+                        }
+                    }
+                }
             }
         }
         .padding(.horizontal, 16)
+    }
+
+    /// Group habits by their time block
+    private var groupedHabits: [TimeBlock: [Habit]] {
+        var groups: [TimeBlock: [Habit]] = [:]
+        for habit in habits {
+            let block = TimeBlock(rawValue: habit.timeBlock) ?? .anytime
+            groups[block, default: []].append(habit)
+        }
+        return groups
     }
 
     // MARK: - Habit Grid (iPad Regular Width)
@@ -305,7 +356,7 @@ struct TodayView: View {
     private var addHabitCTA: some View {
         Button {
             FeedbackManager.shared.buttonTap()
-            if !subscriptions.isPremium && habits.count >= freeHabitLimit {
+            if !subscriptions.isPremium, habits.count >= freeHabitLimit {
                 showingPaywall = true
             } else {
                 showingAddHabit = true
