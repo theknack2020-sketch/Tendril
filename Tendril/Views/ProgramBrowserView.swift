@@ -222,48 +222,7 @@ struct ProgramCard: View {
             .opacity(isLocked ? 0.6 : 1.0)
 
             // Install button
-            Button {
-                FeedbackManager.shared.buttonTap()
-                if isLocked {
-                    onUpgrade()
-                } else {
-                    onInstall()
-                }
-            } label: {
-                HStack(spacing: 6) {
-                    if isLocked {
-                        Image(systemName: "lock.fill")
-                            .font(.system(size: 12))
-                        Text(String(localized: "Unlock with Pro"))
-                            .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    } else {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.system(size: 14))
-                        Text(String(localized: "Add \(program.habits.count) Habits"))
-                            .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .foregroundStyle(isLocked ? .secondary : .white)
-                .background(
-                    isLocked
-                        ? AnyShapeStyle(Color(.quaternarySystemFill))
-                        : AnyShapeStyle(
-                            LinearGradient(
-                                colors: [accentColor, accentColor.opacity(0.8)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .shadow(color: isLocked ? .clear : accentColor.opacity(0.25), radius: 6, x: 0, y: 3)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(isLocked
-                ? "Unlock \(program.name) with Premium"
-                : "Add \(program.habits.count) habits from \(program.name)")
+            installButton
         }
         .padding(TendrilSpacing.lg)
         .background(
@@ -279,6 +238,55 @@ struct ProgramCard: View {
         )
         .shadow(color: .black.opacity(0.06), radius: 8, x: 0, y: 4)
         .accessibilityElement(children: .contain)
+    }
+
+    // MARK: - Install Button
+
+    private var installButton: some View {
+        Button {
+            FeedbackManager.shared.buttonTap()
+            if isLocked {
+                onUpgrade()
+            } else {
+                onInstall()
+            }
+        } label: {
+            installButtonLabel
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isLocked
+            ? "Unlock \(program.name) with Premium"
+            : "Add habits from \(program.name)")
+    }
+
+    @ViewBuilder
+    private var installButtonLabel: some View {
+        let countText = "\(program.habits.count)"
+        HStack(spacing: 6) {
+            Image(systemName: isLocked ? "lock.fill" : "plus.circle.fill")
+                .font(.system(size: isLocked ? 12 : 14))
+            Text(isLocked ? "Unlock with Pro" : "Add \(countText) Habits")
+                .font(.system(size: 14, weight: .semibold, design: .rounded))
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
+        .foregroundStyle(isLocked ? Color.secondary : Color.white)
+        .background(installButtonBackground)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .shadow(color: isLocked ? .clear : accentColor.opacity(0.25), radius: 6, x: 0, y: 3)
+    }
+
+    @ViewBuilder
+    private var installButtonBackground: some View {
+        if isLocked {
+            Color(.quaternarySystemFill)
+        } else {
+            LinearGradient(
+                colors: [accentColor, accentColor.opacity(0.8)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        }
     }
 }
 
@@ -304,23 +312,23 @@ struct FlowLayoutSimple: Layout {
     private func layoutResult(proposal: ProposedViewSize, subviews: Subviews) -> (size: CGSize, positions: [CGPoint]) {
         let maxWidth = proposal.width ?? .infinity
         var positions: [CGPoint] = []
-        var x: CGFloat = 0
-        var y: CGFloat = 0
+        var posX: CGFloat = 0
+        var posY: CGFloat = 0
         var lineHeight: CGFloat = 0
 
         for subview in subviews {
             let size = subview.sizeThatFits(.unspecified)
-            if x + size.width > maxWidth, x > 0 {
-                x = 0
-                y += lineHeight + spacing
+            if posX + size.width > maxWidth, posX > 0 {
+                posX = 0
+                posY += lineHeight + spacing
                 lineHeight = 0
             }
-            positions.append(CGPoint(x: x, y: y))
-            x += size.width + spacing
+            positions.append(CGPoint(x: posX, y: posY))
+            posX += size.width + spacing
             lineHeight = max(lineHeight, size.height)
         }
 
-        return (CGSize(width: maxWidth, height: y + lineHeight), positions)
+        return (CGSize(width: maxWidth, height: posY + lineHeight), positions)
     }
 }
 

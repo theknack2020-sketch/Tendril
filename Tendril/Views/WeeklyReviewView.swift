@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct WeeklyReviewView: View {
     let habits: [Habit]
@@ -10,7 +10,9 @@ struct WeeklyReviewView: View {
     @State private var showingPaywall = false
     private let subscriptions = SubscriptionManager.shared
 
-    private var calendar: Calendar { Calendar.current }
+    private var calendar: Calendar {
+        Calendar.current
+    }
 
     private var weekStart: Date {
         let today = calendar.startOfDay(for: .now)
@@ -18,7 +20,7 @@ struct WeeklyReviewView: View {
     }
 
     private var weekDays: [Date] {
-        (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: weekStart) }
+        (0 ..< 7).compactMap { calendar.date(byAdding: .day, value: $0, to: weekStart) }
     }
 
     private var weeklyConsistency: Double {
@@ -35,7 +37,7 @@ struct WeeklyReviewView: View {
 
     private var bestDay: (date: Date, count: Int)? {
         weekDays.map { day in
-            (day, habits.filter { $0.isCompletedOn(day) }.count)
+            (day, habits.count(where: { $0.isCompletedOn(day) }))
         }.max(by: { $0.count < $1.count })
     }
 
@@ -52,7 +54,7 @@ struct WeeklyReviewView: View {
     }
 
     private func weekCompletions(for habit: Habit) -> Int {
-        weekDays.filter { habit.isCompletedOn($0) }.count
+        weekDays.count(where: { habit.isCompletedOn($0) })
     }
 
     var body: some View {
@@ -336,7 +338,7 @@ struct WeeklyReviewView: View {
 
             HStack(spacing: 6) {
                 ForEach(weekDays, id: \.self) { day in
-                    let count = habits.filter { $0.isCompletedOn(day) }.count
+                    let count = habits.count(where: { $0.isCompletedOn(day) })
                     let ratio = habits.isEmpty ? 0.0 : Double(count) / Double(habits.count)
                     VStack(spacing: 4) {
                         dailyBar(ratio: ratio)
@@ -487,7 +489,7 @@ struct WeeklyReviewView: View {
                 icon: "checkmark.circle.fill",
                 color: .green,
                 title: "Total Check-ins",
-                detail: "\(weekDays.reduce(0) { sum, day in sum + habits.filter { $0.isCompletedOn(day) }.count }) this week"
+                detail: "\(weekDays.reduce(0) { sum, day in sum + habits.count(where: { $0.isCompletedOn(day) }) }) this week"
             )
         }
         .padding()
@@ -603,7 +605,11 @@ struct WeeklyReviewView: View {
             }
         }
         .padding(TendrilSpacing.lg)
-        .background(cardBackground)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(.ultraThinMaterial)
+                .shadow(color: .black.opacity(colorScheme == .dark ? 0.2 : 0.04), radius: 4, x: 0, y: 2)
+        )
     }
 
     /// All completions with mood data from this week
@@ -611,7 +617,7 @@ struct WeeklyReviewView: View {
         habits.flatMap(\.completions)
             .filter { completion in
                 guard let moodStr = completion.mood,
-                      let mood = Mood(rawValue: moodStr) else { return false }
+                      Mood(rawValue: moodStr) != nil else { return false }
                 return weekDays.contains { calendar.isDate($0, inSameDayAs: completion.date) }
             }
             .compactMap { completion in
@@ -673,30 +679,30 @@ struct WeeklyReviewView: View {
 
     private var encouragementEmoji: String {
         switch weeklyConsistency {
-        case 0..<0.25: "🌱"
-        case 0.25..<0.50: "🌿"
-        case 0.50..<0.75: "🌳"
-        case 0.75..<1.0: "🌲"
+        case 0 ..< 0.25: "🌱"
+        case 0.25 ..< 0.50: "🌿"
+        case 0.50 ..< 0.75: "🌳"
+        case 0.75 ..< 1.0: "🌲"
         default: "🏆"
         }
     }
 
     private var encouragementTitle: String {
         switch weeklyConsistency {
-        case 0..<0.25: "Getting Started"
-        case 0.25..<0.50: "Building Momentum"
-        case 0.50..<0.75: "Strong Week!"
-        case 0.75..<1.0: "Outstanding!"
+        case 0 ..< 0.25: "Getting Started"
+        case 0.25 ..< 0.50: "Building Momentum"
+        case 0.50 ..< 0.75: "Strong Week!"
+        case 0.75 ..< 1.0: "Outstanding!"
         default: "Perfect Week!"
         }
     }
 
     private var encouragement: String {
         switch weeklyConsistency {
-        case 0..<0.25: "Every journey starts with a single step. Keep showing up."
-        case 0.25..<0.50: "You're building momentum. Stay consistent."
-        case 0.50..<0.75: "Solid week! Your habits are taking root."
-        case 0.75..<1.0: "Outstanding consistency! Your garden is thriving."
+        case 0 ..< 0.25: "Every journey starts with a single step. Keep showing up."
+        case 0.25 ..< 0.50: "You're building momentum. Stay consistent."
+        case 0.50 ..< 0.75: "Solid week! Your habits are taking root."
+        case 0.75 ..< 1.0: "Outstanding consistency! Your garden is thriving."
         default: "Perfect week! You're unstoppable. 🌿"
         }
     }

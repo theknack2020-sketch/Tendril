@@ -13,9 +13,9 @@ final class HabitCompletion {
     var habit: Habit?
 
     init(habit: Habit, date: Date = .now) {
-        self.id = UUID()
+        id = UUID()
         self.date = Calendar.current.startOfDay(for: date)
-        self.completedAt = Date()
+        completedAt = Date()
         self.habit = habit
     }
 }

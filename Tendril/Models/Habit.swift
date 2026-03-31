@@ -58,16 +58,16 @@ final class Habit {
         healthKitType: String? = nil,
         healthKitGoal: Double = 0
     ) {
-        self.id = UUID()
+        id = UUID()
         self.name = name
         self.icon = icon
         self.color = color
         self.position = position
-        self.isArchived = false
-        self.createdAt = Date()
+        isArchived = false
+        createdAt = Date()
         self.hasDuration = hasDuration
         self.targetDuration = targetDuration
-        self.durationType = "minutes"
+        durationType = "minutes"
         self.healthKitType = healthKitType
         self.healthKitGoal = healthKitGoal
     }

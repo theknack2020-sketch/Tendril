@@ -1,16 +1,18 @@
 import SwiftUI
 
 /// Post-completion mood tracking — how the user feels after completing a habit
-enum Mood: String, CaseIterable, Identifiable, Codable, Sendable {
+enum Mood: String, CaseIterable, Identifiable, Codable {
     case great
     case good
     case okay
     case low
 
-    var id: String { rawValue }
+    var id: String {
+        rawValue
+    }
 
     var emoji: String {
-        return switch self {
+        switch self {
         case .great: "😊"
         case .good: "🙂"
         case .okay: "😐"
@@ -19,7 +21,7 @@ enum Mood: String, CaseIterable, Identifiable, Codable, Sendable {
     }
 
     var label: String {
-        return switch self {
+        switch self {
         case .great: String(localized: "Great")
         case .good: String(localized: "Good")
         case .okay: String(localized: "Okay")
@@ -28,7 +30,7 @@ enum Mood: String, CaseIterable, Identifiable, Codable, Sendable {
     }
 
     var color: Color {
-        return switch self {
+        switch self {
         case .great: .green
         case .good: Color.tendrilGreen
         case .okay: .orange
@@ -38,7 +40,7 @@ enum Mood: String, CaseIterable, Identifiable, Codable, Sendable {
 
     /// Numeric value for averaging (4=great, 1=low)
     var score: Double {
-        return switch self {
+        switch self {
         case .great: 4.0
         case .good: 3.0
         case .okay: 2.0
