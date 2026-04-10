@@ -16,8 +16,8 @@ settings:
     SWIFT_VERSION: "6.0"
     DEVELOPMENT_TEAM: "99H9NJ6Z6J"
     GENERATE_INFOPLIST_FILE: true
-    CURRENT_PROJECT_VERSION: 3
-    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: 4
+    MARKETING_VERSION: "2.0.0"
     SWIFT_STRICT_CONCURRENCY: complete
 
 packages:
@@ -98,6 +98,8 @@ targets:
     sources:
       - path: TendrilWatch
       - path: Tendril/Models
+        excludes:
+          - HabitProgressAttributes.swift
       - path: Tendril/Services/StreakCalculator.swift
       - path: Tendril/Design/TendrilTheme.swift
     settings:
