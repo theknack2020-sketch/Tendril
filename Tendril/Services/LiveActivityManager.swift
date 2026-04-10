@@ -6,6 +6,12 @@ private let logger = Logger(subsystem: "com.ufuk.tendril", category: "LiveActivi
 
 /// Manages the daily habit progress Live Activity
 enum LiveActivityManager {
+    /// End-of-day stale marker so the OS can fade the activity when today rolls over.
+    /// Prevents activities from lingering on the Lock Screen past midnight.
+    private static var defaultStaleDate: Date? {
+        Calendar.current.date(bySettingHour: 23, minute: 59, second: 59, of: .now)
+    }
+
     /// Start a Live Activity for today's habit tracking
     @MainActor
     static func startActivity(totalHabits: Int, habitNames: [String], completedCount: Int, currentStreak: Int) {
@@ -28,7 +34,7 @@ enum LiveActivityManager {
             currentStreak: currentStreak
         )
 
-        let content = ActivityContent(state: state, staleDate: nil, relevanceScore: 75)
+        let content = ActivityContent(state: state, staleDate: defaultStaleDate, relevanceScore: 75)
 
         do {
             _ = try Activity.request(
@@ -51,7 +57,8 @@ enum LiveActivityManager {
             currentStreak: currentStreak
         )
 
-        let content = ActivityContent(state: state, staleDate: nil, relevanceScore: Double(completedCount * 20))
+        let score = min(Double(completedCount * 20), 100)
+        let content = ActivityContent(state: state, staleDate: defaultStaleDate, relevanceScore: score)
 
         Task {
             for activity in Activity<HabitProgressAttributes>.activities {
