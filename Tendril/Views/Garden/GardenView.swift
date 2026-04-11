@@ -132,13 +132,29 @@ struct GardenView: View {
     // MARK: - Compact Wide (iPad Today tab header)
 
     private var compactGardenWide: some View {
-        HStack(spacing: 0) {
+        let parallaxEnabled = !reduceMotion
+        return HStack(spacing: 0) {
             ZStack {
                 AmbientSkyBackground(stage: stage)
+                    .visualEffect { content, proxy in
+                        content.offset(y: parallaxEnabled ? ParallaxMath.sky(proxy: proxy) : 0)
+                    }
                 GroundLayer(stage: stage)
+                    .visualEffect { content, proxy in
+                        content.offset(y: parallaxEnabled ? ParallaxMath.ground(proxy: proxy) : 0)
+                    }
+
+                if stage == .flourishing {
+                    FlourishingGlowLayer(reduceMotion: reduceMotion)
+                }
+
                 gardenContent
                     .scaleEffect(0.7)
                     .offset(y: 8)
+
+                if !reduceMotion {
+                    FloatingPetalLayer(stage: stage)
+                }
             }
             .frame(maxWidth: .infinity)
 
@@ -189,17 +205,40 @@ struct GardenView: View {
     // MARK: - Compact (Today tab header)
 
     private var compactGarden: some View {
-        ZStack {
+        // Capture locally so the Sendable `.visualEffect` closure never
+        // touches main-actor state.
+        let parallaxEnabled = !reduceMotion
+        return ZStack {
+            // Sky background — moves slower than foreground when the parent
+            // ScrollView scrolls (parallax). `visualEffect` reads the nearest
+            // vertical scroll view's bounds and offsets on the GPU, so there
+            // is no layout cost. No-op when not inside a scroll view.
             AmbientSkyBackground(stage: stage)
+                .visualEffect { content, proxy in
+                    content.offset(y: parallaxEnabled ? ParallaxMath.sky(proxy: proxy) : 0)
+                }
             GroundLayer(stage: stage)
+                .visualEffect { content, proxy in
+                    content.offset(y: parallaxEnabled ? ParallaxMath.ground(proxy: proxy) : 0)
+                }
+
+            // Flourishing halo — pulses when fully bloomed.
+            if stage == .flourishing {
+                FlourishingGlowLayer(reduceMotion: reduceMotion)
+            }
 
             gardenContent
                 .scaleEffect(0.6)
                 .offset(y: 10)
 
-            // Floating particles
+            // Floating particles (existing ambient sparkles)
             if !reduceMotion {
                 GardenParticleCanvas(stage: stage)
+            }
+
+            // Occasional drifting petal / firefly (single particle at a time)
+            if !reduceMotion {
+                FloatingPetalLayer(stage: stage)
             }
 
             // Status overlay
@@ -256,9 +295,19 @@ struct GardenView: View {
                 AmbientSkyBackground(stage: stage)
                 GroundLayer(stage: stage)
 
+                // Flourishing halo — pulses when fully bloomed.
+                if stage == .flourishing {
+                    FlourishingGlowLayer(reduceMotion: reduceMotion)
+                }
+
                 // Floating particles
                 if !reduceMotion {
                     GardenParticleCanvas(stage: stage)
+                }
+
+                // Occasional drifting petal / firefly
+                if !reduceMotion {
+                    FloatingPetalLayer(stage: stage)
                 }
 
                 gardenContent
@@ -353,8 +402,14 @@ struct GardenView: View {
             ZStack {
                 AmbientSkyBackground(stage: stage)
                 GroundLayer(stage: stage)
+                if stage == .flourishing {
+                    FlourishingGlowLayer(reduceMotion: reduceMotion)
+                }
                 if !reduceMotion {
                     GardenParticleCanvas(stage: stage)
+                }
+                if !reduceMotion {
+                    FloatingPetalLayer(stage: stage)
                 }
                 gardenContent
             }
@@ -409,7 +464,7 @@ struct GardenView: View {
 
     private var gardenContent: some View {
         ZStack {
-            // Stones (always present)
+            // Stones (always present) — static, no sway
             GardenStone(width: 25, height: 15)
                 .offset(x: -50, y: 20)
             GardenStone(width: 18, height: 10)
@@ -420,44 +475,8 @@ struct GardenView: View {
                     .offset(x: 10, y: 35)
             }
 
-            // Plants based on stage
-            switch stage {
-            case .barren:
-                GardenPlant(stage: .barren, variety: 0)
-                    .offset(x: -20, y: 15)
-                GardenPlant(stage: .barren, variety: 1)
-                    .offset(x: 30, y: 20)
-
-            case .sprouting:
-                GardenPlant(stage: .sprouting, variety: 0)
-                    .offset(x: -30, y: 5)
-                GardenPlant(stage: .sprouting, variety: 1)
-                    .offset(x: 20, y: 10)
-                GardenPlant(stage: .barren, variety: 2)
-                    .offset(x: 50, y: 20)
-
-            case .growing:
-                GardenPlant(stage: .growing, variety: 0)
-                    .offset(x: -40, y: 0)
-                GardenPlant(stage: .growing, variety: 1)
-                    .offset(x: 25, y: 5)
-                GardenPlant(stage: .sprouting, variety: 2)
-                    .offset(x: -10, y: 15)
-                GardenPlant(stage: .sprouting, variety: 0)
-                    .offset(x: 55, y: 12)
-
-            case .flourishing:
-                GardenTree()
-                    .offset(x: 0, y: -15)
-                GardenPlant(stage: .flourishing, variety: 0)
-                    .offset(x: -45, y: 5)
-                GardenPlant(stage: .flourishing, variety: 1)
-                    .offset(x: 40, y: 2)
-                GardenPlant(stage: .growing, variety: 2)
-                    .offset(x: -20, y: 18)
-                GardenPlant(stage: .growing, variety: 0)
-                    .offset(x: 60, y: 15)
-            }
+            // Living plants — driven by TimelineView for ambient wind sway
+            SwayingPlants(stage: stage, reduceMotion: reduceMotion)
 
             // Bloom particles
             if showBloom {
@@ -882,6 +901,36 @@ struct FullscreenGardenView: View {
         )
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(label): \(value)")
+    }
+}
+
+// MARK: - Parallax Math (file-private, nonisolated)
+
+/// Parallax offset calculators used by `.visualEffect` closures.
+///
+/// Declared as a file-private enum so the callers are nonisolated and do not
+/// leak `@MainActor` state into the Sendable closure. `.visualEffect` runs its
+/// body in a nonisolated context — accessing instance methods of a `View`
+/// from there would trip Swift 6 data-race diagnostics.
+private enum ParallaxMath {
+    /// Sky layer — drifts at 30% of scroll (slow, distant-hill feel).
+    /// Returns 0 when the view is not inside a vertical `ScrollView`.
+    static func sky(proxy: GeometryProxy) -> CGFloat {
+        offset(proxy: proxy, factor: 0.30)
+    }
+
+    /// Ground layer — drifts at 55% of scroll (mid-depth).
+    static func ground(proxy: GeometryProxy) -> CGFloat {
+        offset(proxy: proxy, factor: 0.55)
+    }
+
+    private static func offset(proxy: GeometryProxy, factor: CGFloat) -> CGFloat {
+        guard let scrollBounds = proxy.bounds(of: .scrollView(axis: .vertical)) else {
+            return 0
+        }
+        let minY = proxy.frame(in: .scrollView(axis: .vertical)).minY
+            - scrollBounds.minY
+        return -minY * factor
     }
 }
 

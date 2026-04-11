@@ -9,6 +9,7 @@ struct StatsView: View {
 
     @State private var showingWeeklyReview = false
     @State private var showingPaywall = false
+    @State private var showingYearInReview = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -47,6 +48,23 @@ struct StatsView: View {
         habits.reduce(0) { $0 + $1.completions.count }
     }
 
+    /// The Year-in-Review card is only surfaced in a ~2-week window at the
+    /// end of December and the very start of January — mirroring the
+    /// "Wrapped"-style annual recap convention.
+    private var isYearInReviewWindow: Bool {
+        let now = Date()
+        let calendar = Calendar.current
+        let components = calendar.dateComponents([.month, .day], from: now)
+        guard let month = components.month, let day = components.day else { return false }
+        if month == 12, day >= 20 { return true }
+        if month == 1, day <= 5 { return true }
+        return false
+    }
+
+    private var yearInReviewYear: Int {
+        Calendar.current.component(.year, from: .now)
+    }
+
     var body: some View {
         NavigationStack {
             Group {
@@ -61,8 +79,12 @@ struct StatsView: View {
                 } else {
                     ScrollView {
                         VStack(spacing: 20) {
+                            if isYearInReviewWindow {
+                                yearInReviewButton
+                                    .animatedAppear(delay: 0)
+                            }
                             overallStatsSection
-                                .animatedAppear(delay: 0)
+                                .animatedAppear(delay: isYearInReviewWindow ? 0.05 : 0)
                             weeklyReviewButton
                                 .animatedAppear(delay: 0.1)
                             chartsSection
@@ -82,10 +104,16 @@ struct StatsView: View {
                     .sheet(isPresented: $showingPaywall) {
                         PaywallView()
                     }
+                    .sheet(isPresented: $showingYearInReview) {
+                        YearInReviewView()
+                    }
                     .onChange(of: showingWeeklyReview) { _, showing in
                         if showing { FeedbackManager.shared.sheetPresent() }
                     }
                     .onChange(of: showingPaywall) { _, showing in
+                        if showing { FeedbackManager.shared.sheetPresent() }
+                    }
+                    .onChange(of: showingYearInReview) { _, showing in
                         if showing { FeedbackManager.shared.sheetPresent() }
                     }
                     .onAppear {
@@ -137,6 +165,76 @@ struct StatsView: View {
                 color: .blue
             )
         }
+    }
+
+    // MARK: - Year in Review Button
+
+    /// Seasonal entry point for the Year-in-Review recap. Only rendered
+    /// during `isYearInReviewWindow` and sits above the weekly review card
+    /// to draw attention to the once-a-year experience.
+    private var yearInReviewButton: some View {
+        Button {
+            FeedbackManager.shared.cardPress()
+            showingYearInReview = true
+        } label: {
+            HStack(spacing: TendrilSpacing.md) {
+                ZStack {
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: [.pink.opacity(0.9), .orange.opacity(0.9)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 44, height: 44)
+                    Image(systemName: "sparkles")
+                        .font(.title3.weight(.bold))
+                        .foregroundStyle(.white)
+                        .symbolEffect(.pulse, options: reduceMotion ? .nonRepeating : .repeating)
+                        .accessibilityHidden(true)
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Your \(yearInReviewYear) in Tendril")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                    Text("See your year of habits")
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.85))
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .accessibilityHidden(true)
+            }
+            .padding()
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Color(red: 0.90, green: 0.40, blue: 0.55),
+                                Color(red: 0.55, green: 0.25, blue: 0.75),
+                                Color(red: 0.25, green: 0.35, blue: 0.75),
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .shadow(color: .purple.opacity(0.25), radius: 12, x: 0, y: 6)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(.white.opacity(0.18), lineWidth: 0.5)
+            )
+        }
+        .buttonStyle(CardPressButtonStyle())
+        .accessibilityLabel("Your \(yearInReviewYear) in Tendril")
+        .accessibilityHint("Opens your year in review, a recap of your habits this year")
     }
 
     // MARK: - Weekly Review Button

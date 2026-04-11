@@ -9,6 +9,19 @@ struct WatchTodayView: View {
 
     @State private var showCelebration = false
 
+    // Digital Crown tracking — explicit binding lets us fire custom click
+    // haptic per detent crossing. On watchOS 10+ a focused ScrollView still
+    // responds to crown scrolling even when an explicit rotation binding is
+    // attached; we disable the system crown haptic here so our per-detent
+    // `.click` is the single source of haptic feedback.
+    @State private var crownValue: Double = 0
+    @State private var lastDetent: Double = 0
+
+    /// Divisor controls how "far" one crown detent must travel before we fire
+    /// an extra click haptic. 5 units ≈ one habit-row's worth of scroll —
+    /// avoids haptic spam on rapid scrolls while still giving tactile feedback.
+    private static let crownDetentStep: Double = 5
+
     private var completedCount: Int {
         habits.filter(\.isCompletedToday).count
     }
@@ -54,9 +67,27 @@ struct WatchTodayView: View {
                 ForEach(habits) { habit in
                     WatchHabitRow(habit: habit) {
                         toggleHabit(habit)
+                    } onLongPressUndo: {
+                        undoHabit(habit)
                     }
                 }
             }
+        }
+        .focusable(true)
+        .digitalCrownRotation(
+            $crownValue,
+            from: 0,
+            through: 100,
+            by: 1,
+            sensitivity: .medium,
+            isContinuous: false,
+            isHapticFeedbackEnabled: false
+        )
+        .onChange(of: crownValue) { _, newValue in
+            let detent = (newValue / Self.crownDetentStep).rounded(.down)
+            guard detent != lastDetent else { return }
+            lastDetent = detent
+            WKInterfaceDevice.current().play(.click)
         }
     }
 
@@ -152,6 +183,18 @@ struct WatchTodayView: View {
             }
         }
     }
+
+    /// Long-press undo — uncompletes a completed habit with a success haptic.
+    /// No-op if the habit is not yet completed (avoids accidentally marking
+    /// incomplete habits as complete via long-press).
+    private func undoHabit(_ habit: Habit) {
+        guard habit.isCompletedToday else { return }
+
+        withAnimation(.spring(duration: 0.3)) {
+            habit.toggleCompletion(for: .now, context: modelContext)
+        }
+        WKInterfaceDevice.current().play(.success)
+    }
 }
 
 // MARK: - Watch Habit Row
@@ -159,6 +202,12 @@ struct WatchTodayView: View {
 struct WatchHabitRow: View {
     let habit: Habit
     let onToggle: () -> Void
+    let onLongPressUndo: () -> Void
+
+    /// Brief scale-down while the long-press is being recognized — gives the
+    /// user a visual hint that their long-press is registering before the
+    /// action fires at 0.5 s.
+    @State private var isLongPressing = false
 
     private var isCompleted: Bool {
         habit.isCompletedToday
@@ -216,8 +265,31 @@ struct WatchHabitRow: View {
             )
         }
         .buttonStyle(.plain)
+        .scaleEffect(isLongPressing ? 0.94 : 1.0)
+        .animation(.spring(duration: 0.25), value: isLongPressing)
+        // `simultaneousGesture` lets the long-press recognize alongside the
+        // underlying Button's tap — quick taps still toggle, and a 0.5 s
+        // press on a completed row fires the undo without consuming the tap.
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.5)
+                .onChanged { _ in
+                    if isCompleted { isLongPressing = true }
+                }
+                .onEnded { _ in
+                    isLongPressing = false
+                    onLongPressUndo()
+                }
+        )
+        .onChange(of: isCompleted) { _, _ in
+            // Reset press state if completion flips (e.g. via external update).
+            isLongPressing = false
+        }
         .accessibilityLabel("\(habit.name), \(isCompleted ? "completed" : "not completed")")
-        .accessibilityHint(isCompleted ? "Double tap to unmark" : "Double tap to complete")
+        .accessibilityHint(
+            isCompleted
+                ? "Double tap to unmark, or long press to undo"
+                : "Double tap to complete"
+        )
     }
 }
 

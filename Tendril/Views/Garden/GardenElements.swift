@@ -167,7 +167,7 @@ struct GardenPlant: View {
                             .frame(width: 32, height: 32)
                             .blur(radius: 6)
 
-                        ForEach(0..<5, id: \.self) { i in
+                        ForEach(0 ..< 5, id: \.self) { i in
                             Ellipse()
                                 .fill(
                                     LinearGradient(
@@ -395,13 +395,300 @@ struct BloomParticle: View {
                 }
                 withAnimation(.easeOut(duration: 1.2)) {
                     offset = CGSize(
-                        width: CGFloat.random(in: -40...40),
-                        height: CGFloat.random(in: -50...(-10))
+                        width: CGFloat.random(in: -40 ... 40),
+                        height: CGFloat.random(in: -50 ... -10)
                     )
                     opacity = 0
                     scale = 1.5
                 }
             }
             .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Swaying Plants (Wind Animation)
+
+/// Drives a single `TimelineView(.animation)` tick for all plants in a stage.
+/// Each plant receives a unique phase offset so the scene never sways in unison.
+/// Rotation pivots at `.bottom` so the base stays rooted to the ground.
+/// Honors Reduce Motion: collapses to a static snapshot (no per-frame ticks).
+struct SwayingPlants: View {
+    let stage: GardenStage
+    let reduceMotion: Bool
+
+    /// Amplitude (degrees) of the wind sway. Kept small so the scene breathes
+    /// without looking windswept. Flourishing plants sway slightly more because
+    /// they are visually "heavier" and benefit from softer motion.
+    private var amplitude: Double {
+        switch stage {
+        case .barren: 0.8
+        case .sprouting: 1.4
+        case .growing: 2.0
+        case .flourishing: 2.4
+        }
+    }
+
+    /// Period (seconds) of a full sway cycle. Slow breath, not gusts.
+    private let basePeriod: Double = 5.2
+
+    var body: some View {
+        if reduceMotion {
+            staticPlantLayout
+        } else {
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: false)) { timeline in
+                let timeValue = timeline.date.timeIntervalSinceReferenceDate
+                animatedPlantLayout(time: timeValue)
+            }
+        }
+    }
+
+    /// Pre-computed per-plant sway angles for a given instant.
+    /// Phase offsets (golden-angle-ish) ensure plants never move in unison.
+    private func swayAngles(time: Double) -> [Double] {
+        let phase0 = time * (2 * .pi / basePeriod)
+        return [
+            sin(phase0) * amplitude,
+            sin(phase0 + 1.37) * amplitude,
+            sin(phase0 + 2.74) * amplitude,
+            sin(phase0 + 4.11) * amplitude,
+            sin(phase0 + 5.48) * amplitude,
+        ]
+    }
+
+    @ViewBuilder
+    private func animatedPlantLayout(time: Double) -> some View {
+        let sway = swayAngles(time: time)
+        ZStack {
+            switch stage {
+            case .barren: swayingBarren(sway: sway)
+            case .sprouting: swayingSprouting(sway: sway)
+            case .growing: swayingGrowing(sway: sway)
+            case .flourishing: swayingFlourishing(sway: sway)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func swayingBarren(sway: [Double]) -> some View {
+        GardenPlant(stage: .barren, variety: 0)
+            .rotationEffect(.degrees(sway[0]), anchor: .bottom)
+            .offset(x: -20, y: 15)
+        GardenPlant(stage: .barren, variety: 1)
+            .rotationEffect(.degrees(sway[1]), anchor: .bottom)
+            .offset(x: 30, y: 20)
+    }
+
+    @ViewBuilder
+    private func swayingSprouting(sway: [Double]) -> some View {
+        GardenPlant(stage: .sprouting, variety: 0)
+            .rotationEffect(.degrees(sway[0]), anchor: .bottom)
+            .offset(x: -30, y: 5)
+        GardenPlant(stage: .sprouting, variety: 1)
+            .rotationEffect(.degrees(sway[1]), anchor: .bottom)
+            .offset(x: 20, y: 10)
+        GardenPlant(stage: .barren, variety: 2)
+            .rotationEffect(.degrees(sway[2] * 0.6), anchor: .bottom)
+            .offset(x: 50, y: 20)
+    }
+
+    @ViewBuilder
+    private func swayingGrowing(sway: [Double]) -> some View {
+        GardenPlant(stage: .growing, variety: 0)
+            .rotationEffect(.degrees(sway[0]), anchor: .bottom)
+            .offset(x: -40, y: 0)
+        GardenPlant(stage: .growing, variety: 1)
+            .rotationEffect(.degrees(sway[1]), anchor: .bottom)
+            .offset(x: 25, y: 5)
+        GardenPlant(stage: .sprouting, variety: 2)
+            .rotationEffect(.degrees(sway[2] * 0.8), anchor: .bottom)
+            .offset(x: -10, y: 15)
+        GardenPlant(stage: .sprouting, variety: 0)
+            .rotationEffect(.degrees(sway[3] * 0.8), anchor: .bottom)
+            .offset(x: 55, y: 12)
+    }
+
+    @ViewBuilder
+    private func swayingFlourishing(sway: [Double]) -> some View {
+        // Tree gets the gentlest sway — it's the visual anchor.
+        GardenTree()
+            .rotationEffect(.degrees(sway[0] * 0.5), anchor: .bottom)
+            .offset(x: 0, y: -15)
+        GardenPlant(stage: .flourishing, variety: 0)
+            .rotationEffect(.degrees(sway[1]), anchor: .bottom)
+            .offset(x: -45, y: 5)
+        GardenPlant(stage: .flourishing, variety: 1)
+            .rotationEffect(.degrees(sway[2]), anchor: .bottom)
+            .offset(x: 40, y: 2)
+        GardenPlant(stage: .growing, variety: 2)
+            .rotationEffect(.degrees(sway[3] * 0.8), anchor: .bottom)
+            .offset(x: -20, y: 18)
+        GardenPlant(stage: .growing, variety: 0)
+            .rotationEffect(.degrees(sway[4] * 0.8), anchor: .bottom)
+            .offset(x: 60, y: 15)
+    }
+
+    /// Static fallback for Reduce Motion — identical placement, no rotation.
+    private var staticPlantLayout: some View {
+        ZStack {
+            switch stage {
+            case .barren:
+                GardenPlant(stage: .barren, variety: 0)
+                    .offset(x: -20, y: 15)
+                GardenPlant(stage: .barren, variety: 1)
+                    .offset(x: 30, y: 20)
+
+            case .sprouting:
+                GardenPlant(stage: .sprouting, variety: 0)
+                    .offset(x: -30, y: 5)
+                GardenPlant(stage: .sprouting, variety: 1)
+                    .offset(x: 20, y: 10)
+                GardenPlant(stage: .barren, variety: 2)
+                    .offset(x: 50, y: 20)
+
+            case .growing:
+                GardenPlant(stage: .growing, variety: 0)
+                    .offset(x: -40, y: 0)
+                GardenPlant(stage: .growing, variety: 1)
+                    .offset(x: 25, y: 5)
+                GardenPlant(stage: .sprouting, variety: 2)
+                    .offset(x: -10, y: 15)
+                GardenPlant(stage: .sprouting, variety: 0)
+                    .offset(x: 55, y: 12)
+
+            case .flourishing:
+                GardenTree()
+                    .offset(x: 0, y: -15)
+                GardenPlant(stage: .flourishing, variety: 0)
+                    .offset(x: -45, y: 5)
+                GardenPlant(stage: .flourishing, variety: 1)
+                    .offset(x: 40, y: 2)
+                GardenPlant(stage: .growing, variety: 2)
+                    .offset(x: -20, y: 18)
+                GardenPlant(stage: .growing, variety: 0)
+                    .offset(x: 60, y: 15)
+            }
+        }
+    }
+}
+
+// MARK: - Floating Petal (single ambient particle)
+
+/// Renders a single petal/firefly drifting diagonally across the garden
+/// every ~16 seconds. Uses a `Canvas` (single GPU-friendly draw call per
+/// frame) driven by `TimelineView(.animation)`. Only ONE particle is ever
+/// active at a time so the effect feels incidental, not busy.
+struct FloatingPetalLayer: View {
+    let stage: GardenStage
+
+    /// A full cycle = drift from off-screen left to off-screen right + gap.
+    /// 16 s feels "rare enough to be a gift" without feeling broken.
+    private let cycleDuration: Double = 16.0
+    /// Fraction of the cycle during which the petal is actively visible.
+    private let visibleFraction: Double = 0.55
+
+    private var petalColor: Color {
+        switch stage {
+        case .barren: Color(red: 0.85, green: 0.85, blue: 0.78) // pale straw
+        case .sprouting: Color(red: 0.78, green: 0.90, blue: 0.72) // soft leaf
+        case .growing: Color(red: 0.95, green: 0.92, blue: 0.55) // warm firefly
+        case .flourishing: Color(red: 0.98, green: 0.72, blue: 0.80) // pink petal
+        }
+    }
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: false)) { timeline in
+            Canvas { context, size in
+                let timeValue = timeline.date.timeIntervalSinceReferenceDate
+                let cyclePosition = (timeValue.truncatingRemainder(dividingBy: cycleDuration)) / cycleDuration
+                guard cyclePosition < visibleFraction else { return }
+
+                // Normalized progress within the visible window (0...1)
+                let progress = cyclePosition / visibleFraction
+
+                // Diagonal drift: left-low to right-high, with a slight horizontal
+                // wobble for organic motion.
+                let xStart: CGFloat = -20
+                let xEnd: CGFloat = size.width + 20
+                let posX = xStart + (xEnd - xStart) * CGFloat(progress)
+                    + CGFloat(sin(progress * .pi * 2.5)) * 6
+
+                let yStart: CGFloat = size.height * 0.72
+                let yEnd: CGFloat = size.height * 0.18
+                let posY = yStart + (yEnd - yStart) * CGFloat(progress)
+
+                // Smooth fade in first 20%, fade out last 25%.
+                let fadeIn = min(1.0, progress / 0.20)
+                let fadeOut = min(1.0, (1.0 - progress) / 0.25)
+                let alpha = fadeIn * fadeOut * 0.85
+
+                context.opacity = alpha
+                let radius: CGFloat = 3.0
+                let rect = CGRect(
+                    x: posX - radius,
+                    y: posY - radius,
+                    width: radius * 2,
+                    height: radius * 2
+                )
+                // Soft glow underlay
+                var glowContext = context
+                glowContext.opacity = alpha * 0.4
+                glowContext.addFilter(.blur(radius: 4))
+                glowContext.fill(
+                    Path(ellipseIn: rect.insetBy(dx: -3, dy: -3)),
+                    with: .color(petalColor)
+                )
+                // Core petal
+                context.fill(
+                    Path(ellipseIn: rect),
+                    with: .color(petalColor)
+                )
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Flourishing Glow Halo (pulses on fully bloomed garden)
+
+/// Soft pulsing halo drawn behind the whole garden when stage is `.flourishing`.
+/// Uses a `TimelineView` to drive the glow opacity via a low-frequency sine
+/// wave. Rendered as a radial gradient (not a shadow) so it composites cheaply
+/// and never triggers layout passes.
+struct FlourishingGlowLayer: View {
+    let reduceMotion: Bool
+
+    /// 4.8 s pulse period — slow, meditative breathing.
+    private let period: Double = 4.8
+
+    var body: some View {
+        if reduceMotion {
+            // Static soft glow — still beautiful, no pulse.
+            glow(intensity: 0.55)
+        } else {
+            TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: false)) { timeline in
+                let timeValue = timeline.date.timeIntervalSinceReferenceDate
+                let phase = timeValue * (2 * .pi / period)
+                // 0.45 ... 0.75 intensity range — gentle breathing.
+                let intensity = 0.60 + sin(phase) * 0.15
+                glow(intensity: intensity)
+            }
+        }
+    }
+
+    private func glow(intensity: Double) -> some View {
+        RadialGradient(
+            colors: [
+                Color(red: 0.65, green: 0.95, blue: 0.70).opacity(intensity * 0.35),
+                Color(red: 0.65, green: 0.95, blue: 0.70).opacity(intensity * 0.12),
+                .clear,
+            ],
+            center: .center,
+            startRadius: 20,
+            endRadius: 220
+        )
+        .blendMode(.plusLighter)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

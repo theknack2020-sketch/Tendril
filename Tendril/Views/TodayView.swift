@@ -53,6 +53,10 @@ struct TodayView: View {
                     mainContent
                 }
             }
+            .overlay {
+                BloomEffect(isActive: $showAllDoneCelebration)
+                    .zIndex(1000)
+            }
             .navigationTitle(String(localized: "today"))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -93,10 +97,7 @@ struct TodayView: View {
                     FeedbackManager.shared.allDoneHaptic()
                     SoundManager.shared.playCelebration()
                     ReviewManager.shared.recordPositiveAction(.allHabitsDone)
-                    Task {
-                        try? await Task.sleep(for: .seconds(2))
-                        showAllDoneCelebration = false
-                    }
+                    // BloomEffect owns dismissal timing (2.0s animated, 1.5s Reduce Motion).
                 }
             }
             .task {
