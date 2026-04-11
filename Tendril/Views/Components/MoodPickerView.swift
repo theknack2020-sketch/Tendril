@@ -15,11 +15,11 @@ struct MoodPickerView: View {
             // Title
             VStack(spacing: 4) {
                 Text(String(localized: "How do you feel?"))
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
 
                 Text(String(localized: "After completing \(habitName)"))
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(.secondary)
             }
 
@@ -39,11 +39,11 @@ struct MoodPickerView: View {
                     } label: {
                         VStack(spacing: 4) {
                             Text(mood.emoji)
-                                .font(.system(size: 28))
+                                .font(.title2)
                                 .scaleEffect(selectedMood == mood ? 1.2 : 1.0)
 
                             Text(mood.label)
-                                .font(.system(size: 10, weight: .medium, design: .rounded))
+                                .font(.caption2.weight(.medium))
                                 .foregroundStyle(selectedMood == mood ? mood.color : .secondary)
                         }
                         .frame(width: 56, height: 56)
@@ -80,7 +80,7 @@ struct MoodPickerView: View {
                 onSkip()
             } label: {
                 Text(String(localized: "Skip"))
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(.secondary)
             }
             .accessibilityLabel("Skip mood tracking")

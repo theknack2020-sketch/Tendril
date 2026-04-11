@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct HabitRowView: View {
     @Environment(\.modelContext) private var modelContext
@@ -114,7 +114,7 @@ struct HabitRowView: View {
             // Center content
             VStack(alignment: .leading, spacing: 4) {
                 Text(habit.name)
-                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .font(.callout.weight(.semibold))
                     .foregroundStyle(isCompleted ? .secondary : .primary)
                     .strikethrough(isCompleted, color: .secondary)
                     .lineLimit(1)
@@ -124,7 +124,8 @@ struct HabitRowView: View {
                     if habit.isHealthKitLinked,
                        let key = habit.healthKitType,
                        let value = HealthKitManager.shared.todayValues[key],
-                       habit.healthKitGoal > 0 {
+                       habit.healthKitGoal > 0
+                    {
                         healthProgressView(current: value, goal: habit.healthKitGoal, key: key)
                     }
 
@@ -135,9 +136,10 @@ struct HabitRowView: View {
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(.orange)
                             Image(systemName: "flame.fill")
-                                .font(.system(size: 9))
+                                .font(.caption2)
                                 .foregroundStyle(.orange)
                                 .symbolEffect(.bounce, value: habit.currentStreak)
+                                .accessibilityHidden(true)
                         }
                     }
                 }
@@ -156,27 +158,28 @@ struct HabitRowView: View {
                 }
 
                 // Timer badge
-                if habit.hasDuration && !isCompleted {
+                if habit.hasDuration, !isCompleted {
                     timerBadge
                 }
 
                 // Completed duration badge
-                if habit.hasDuration && isCompleted {
+                if habit.hasDuration, isCompleted {
                     durationBadge
                 }
 
                 // Streak count — big number
                 if habit.currentStreak >= 2 {
                     Text("\(habit.currentStreak)")
-                        .font(.system(size: 22, weight: .bold, design: .rounded).monospacedDigit())
+                        .font(.title3.weight(.bold).monospacedDigit())
                         .foregroundStyle(isCompleted ? .secondary : habitColor)
                         .contentTransition(.numericText())
                 }
 
                 // Chevron
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(.quaternary)
+                    .accessibilityHidden(true)
             }
         }
         .padding(.horizontal, 14)
@@ -313,7 +316,7 @@ struct HabitRowView: View {
 
     private func toggleCompletion() {
         // Timed habits: open timer instead of direct toggle (unless already completed)
-        if habit.hasDuration && !isCompleted {
+        if habit.hasDuration, !isCompleted {
             FeedbackManager.shared.buttonTap()
             showingTimer = true
             return
@@ -333,7 +336,7 @@ struct HabitRowView: View {
             // Show mood picker after completion
             showingMoodPicker = true
 
-            if habit.currentStreak > 0 && habit.currentStreak % 7 == 0 {
+            if habit.currentStreak > 0, habit.currentStreak % 7 == 0 {
                 Task {
                     try? await Task.sleep(for: .milliseconds(300))
                     FeedbackManager.shared.streakMilestoneHaptic()

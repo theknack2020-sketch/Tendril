@@ -1,12 +1,17 @@
 import Foundation
 import HealthKit
+import OSLog
+
+private let healthLogger = Logger(subsystem: "com.ufuk.tendril", category: "health")
 
 /// Manages HealthKit data access for automatic habit completion.
 ///
-/// All mutable state is read/written on `@MainActor`. HealthKit queries
-/// run on their own internal queue; results are dispatched back to main.
+/// All mutable state is read/written on the main actor. HealthKit queries
+/// run on their own internal queue; completion handlers hop back to main
+/// before touching any instance state.
 @Observable
-final class HealthKitManager: @unchecked Sendable {
+@MainActor
+final class HealthKitManager {
     static let shared = HealthKitManager()
 
     // MARK: - Published State
@@ -17,47 +22,50 @@ final class HealthKitManager: @unchecked Sendable {
 
     // MARK: - Private
 
-    private let store: HKHealthStore?
+    /// Immutable reference; marked `nonisolated` so HKHealthStore can be
+    /// captured safely inside HealthKit completion blocks that run off
+    /// the main actor.
+    private nonisolated let store: HKHealthStore?
     private var observerQueries: [String: HKObserverQuery] = [:]
 
     private init() {
         let available = HKHealthStore.isHealthDataAvailable()
-        self.isAvailable = available
-        self.store = available ? HKHealthStore() : nil
+        isAvailable = available
+        store = available ? HKHealthStore() : nil
     }
 
     // MARK: - Supported Types
 
     /// Maps persisted string keys to HealthKit quantity types.
-    static let supportedTypes: [String: HKQuantityTypeIdentifier] = [
+    nonisolated static let supportedTypes: [String: HKQuantityTypeIdentifier] = [
         "stepCount": .stepCount,
         "dietaryWater": .dietaryWater,
         "mindfulSession": .appleExerciseTime, // placeholder — mindful handled separately
         "activeEnergyBurned": .activeEnergyBurned,
-        "appleExerciseTime": .appleExerciseTime
+        "appleExerciseTime": .appleExerciseTime,
     ]
 
     /// The category type used for mindfulness sessions.
-    private static let mindfulCategoryType = HKCategoryType(.mindfulSession)
+    private nonisolated static let mindfulCategoryType = HKCategoryType(.mindfulSession)
 
     /// Display metadata for the Health linking picker.
-    struct HealthMetric: Identifiable, Sendable {
-        let id: String         // persisted key
+    struct HealthMetric: Identifiable {
+        let id: String // persisted key
         let displayName: String
         let icon: String
-        let unit: String       // display unit
+        let unit: String // display unit
         let defaultGoal: Double
     }
 
-    static let availableMetrics: [HealthMetric] = [
-        HealthMetric(id: "stepCount", displayName: "Steps", icon: "figure.walk", unit: "steps", defaultGoal: 10_000),
-        HealthMetric(id: "dietaryWater", displayName: "Water", icon: "drop.fill", unit: "mL", defaultGoal: 2_000),
+    nonisolated static let availableMetrics: [HealthMetric] = [
+        HealthMetric(id: "stepCount", displayName: "Steps", icon: "figure.walk", unit: "steps", defaultGoal: 10000),
+        HealthMetric(id: "dietaryWater", displayName: "Water", icon: "drop.fill", unit: "mL", defaultGoal: 2000),
         HealthMetric(id: "mindfulSession", displayName: "Mindful Minutes", icon: "brain.head.profile", unit: "min", defaultGoal: 10),
         HealthMetric(id: "activeEnergyBurned", displayName: "Calories Burned", icon: "flame.fill", unit: "kcal", defaultGoal: 500),
-        HealthMetric(id: "appleExerciseTime", displayName: "Exercise", icon: "figure.run", unit: "min", defaultGoal: 30)
+        HealthMetric(id: "appleExerciseTime", displayName: "Exercise", icon: "figure.run", unit: "min", defaultGoal: 30),
     ]
 
-    static func metric(for key: String) -> HealthMetric? {
+    nonisolated static func metric(for key: String) -> HealthMetric? {
         availableMetrics.first { $0.id == key }
     }
 
@@ -65,7 +73,6 @@ final class HealthKitManager: @unchecked Sendable {
 
     /// Requests read authorization for the given metric keys.
     /// Returns `true` if the request completed without error.
-    @MainActor
     func requestAuthorization(for keys: [String]) async -> Bool {
         guard let store else { return false }
 
@@ -74,7 +81,8 @@ final class HealthKitManager: @unchecked Sendable {
             if key == "mindfulSession" {
                 types.insert(Self.mindfulCategoryType)
             } else if let identifier = Self.supportedTypes[key],
-                      let quantityType = HKQuantityType.quantityType(forIdentifier: identifier) {
+                      let quantityType = HKQuantityType.quantityType(forIdentifier: identifier)
+            {
                 types.insert(quantityType)
             }
         }
@@ -88,7 +96,7 @@ final class HealthKitManager: @unchecked Sendable {
             }
             return true
         } catch {
-            print("[Tendril] HealthKit authorization failed: \(error.localizedDescription)")
+            healthLogger.error("Authorization failed: \(error.localizedDescription, privacy: .public)")
             return false
         }
     }
@@ -96,7 +104,6 @@ final class HealthKitManager: @unchecked Sendable {
     // MARK: - Fetch Today's Value
 
     /// Fetches the cumulative value for today for a given metric key.
-    @MainActor
     func fetchTodayValue(for key: String) async -> Double {
         guard let store else { return 0 }
 
@@ -109,7 +116,8 @@ final class HealthKitManager: @unchecked Sendable {
         }
 
         guard let identifier = Self.supportedTypes[key],
-              let quantityType = HKQuantityType.quantityType(forIdentifier: identifier) else {
+              let quantityType = HKQuantityType.quantityType(forIdentifier: identifier)
+        else {
             return 0
         }
 
@@ -122,7 +130,8 @@ final class HealthKitManager: @unchecked Sendable {
                 options: .cumulativeSum
             ) { _, statistics, error in
                 if let error {
-                    print("[Tendril] HealthKit fetch error (\(key)): \(error.localizedDescription)")
+                    let message = error.localizedDescription
+                    healthLogger.error("Fetch error [\(key, privacy: .public)]: \(message, privacy: .public)")
                     continuation.resume(returning: 0)
                     return
                 }
@@ -134,7 +143,6 @@ final class HealthKitManager: @unchecked Sendable {
     }
 
     /// Fetches all today values for the given keys and updates `todayValues`.
-    @MainActor
     func refreshTodayValues(for keys: [String]) async {
         for key in keys {
             let value = await fetchTodayValue(for: key)
@@ -146,7 +154,6 @@ final class HealthKitManager: @unchecked Sendable {
 
     /// Starts background observer queries for the given keys.
     /// Calls the `onChange` handler whenever new data is available.
-    @MainActor
     func observeChanges(for keys: [String], onChange: @Sendable @escaping () -> Void) {
         guard let store else { return }
 
@@ -155,9 +162,13 @@ final class HealthKitManager: @unchecked Sendable {
             guard observerQueries[key] == nil else { continue }
 
             if key == "mindfulSession" {
-                let query = HKObserverQuery(sampleType: Self.mindfulCategoryType, predicate: nil) { _, _, error in
+                let query = HKObserverQuery(
+                    sampleType: Self.mindfulCategoryType,
+                    predicate: nil
+                ) { _, _, error in
                     if let error {
-                        print("[Tendril] HealthKit observer error (mindfulSession): \(error.localizedDescription)")
+                        let message = error.localizedDescription
+                        healthLogger.error("Mindful observer error: \(message, privacy: .public)")
                         return
                     }
                     onChange()
@@ -168,13 +179,18 @@ final class HealthKitManager: @unchecked Sendable {
             }
 
             guard let identifier = Self.supportedTypes[key],
-                  let quantityType = HKQuantityType.quantityType(forIdentifier: identifier) else {
+                  let quantityType = HKQuantityType.quantityType(forIdentifier: identifier)
+            else {
                 continue
             }
 
-            let query = HKObserverQuery(sampleType: quantityType, predicate: nil) { _, _, error in
+            let query = HKObserverQuery(
+                sampleType: quantityType,
+                predicate: nil
+            ) { _, _, error in
                 if let error {
-                    print("[Tendril] HealthKit observer error (\(key)): \(error.localizedDescription)")
+                    let message = error.localizedDescription
+                    healthLogger.error("Observer error [\(key, privacy: .public)]: \(message, privacy: .public)")
                     return
                 }
                 onChange()
@@ -185,7 +201,6 @@ final class HealthKitManager: @unchecked Sendable {
     }
 
     /// Stops all active observer queries.
-    @MainActor
     func stopObserving() {
         guard let store else { return }
         for (_, query) in observerQueries {
@@ -205,7 +220,7 @@ final class HealthKitManager: @unchecked Sendable {
                 sortDescriptors: nil
             ) { _, samples, error in
                 if let error {
-                    print("[Tendril] HealthKit mindful fetch error: \(error.localizedDescription)")
+                    healthLogger.error("Mindful fetch error: \(error.localizedDescription, privacy: .public)")
                     continuation.resume(returning: 0)
                     return
                 }
@@ -221,15 +236,15 @@ final class HealthKitManager: @unchecked Sendable {
     private static func unit(for identifier: HKQuantityTypeIdentifier) -> HKUnit {
         switch identifier {
         case .stepCount:
-            return .count()
+            .count()
         case .dietaryWater:
-            return .literUnit(with: .milli)
+            .literUnit(with: .milli)
         case .activeEnergyBurned:
-            return .kilocalorie()
+            .kilocalorie()
         case .appleExerciseTime:
-            return .minute()
+            .minute()
         default:
-            return .count()
+            .count()
         }
     }
 }

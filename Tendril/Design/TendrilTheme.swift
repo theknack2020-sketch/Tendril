@@ -17,7 +17,9 @@ enum TendrilAppTheme: String, CaseIterable, Identifiable {
     case forest
     case charcoal
 
-    var id: String { rawValue }
+    var id: String {
+        rawValue
+    }
 
     var displayName: String {
         switch self {
@@ -41,49 +43,51 @@ enum TendrilAppTheme: String, CaseIterable, Identifiable {
         }
     }
 
-    var isPro: Bool { !isFree }
+    var isPro: Bool {
+        !isFree
+    }
 
     var accent: Color {
         switch self {
-        case .sage:     Color(red: 0.45, green: 0.63, blue: 0.44)
-        case .cream:    Color(red: 0.72, green: 0.62, blue: 0.48)
+        case .sage: Color(red: 0.45, green: 0.63, blue: 0.44)
+        case .cream: Color(red: 0.72, green: 0.62, blue: 0.48)
         case .midnight: Color(red: 0.45, green: 0.55, blue: 0.75)
-        case .ocean:    Color(red: 0.25, green: 0.55, blue: 0.78)
-        case .sunset:   Color(red: 0.90, green: 0.50, blue: 0.40)
+        case .ocean: Color(red: 0.25, green: 0.55, blue: 0.78)
+        case .sunset: Color(red: 0.90, green: 0.50, blue: 0.40)
         case .lavender: Color(red: 0.62, green: 0.50, blue: 0.80)
-        case .rose:     Color(red: 0.85, green: 0.45, blue: 0.55)
-        case .amber:    Color(red: 0.85, green: 0.68, blue: 0.30)
-        case .forest:   Color(red: 0.28, green: 0.52, blue: 0.35)
+        case .rose: Color(red: 0.85, green: 0.45, blue: 0.55)
+        case .amber: Color(red: 0.85, green: 0.68, blue: 0.30)
+        case .forest: Color(red: 0.28, green: 0.52, blue: 0.35)
         case .charcoal: Color(red: 0.50, green: 0.50, blue: 0.52)
         }
     }
 
     var cardLight: Color {
         switch self {
-        case .sage:     Color(red: 0.96, green: 0.97, blue: 0.94)
-        case .cream:    Color(red: 0.98, green: 0.96, blue: 0.92)
+        case .sage: Color(red: 0.96, green: 0.97, blue: 0.94)
+        case .cream: Color(red: 0.98, green: 0.96, blue: 0.92)
         case .midnight: Color(red: 0.14, green: 0.16, blue: 0.22)
-        case .ocean:    Color(red: 0.93, green: 0.96, blue: 0.98)
-        case .sunset:   Color(red: 0.99, green: 0.96, blue: 0.94)
+        case .ocean: Color(red: 0.93, green: 0.96, blue: 0.98)
+        case .sunset: Color(red: 0.99, green: 0.96, blue: 0.94)
         case .lavender: Color(red: 0.96, green: 0.95, blue: 0.98)
-        case .rose:     Color(red: 0.99, green: 0.95, blue: 0.96)
-        case .amber:    Color(red: 0.99, green: 0.97, blue: 0.92)
-        case .forest:   Color(red: 0.94, green: 0.97, blue: 0.94)
+        case .rose: Color(red: 0.99, green: 0.95, blue: 0.96)
+        case .amber: Color(red: 0.99, green: 0.97, blue: 0.92)
+        case .forest: Color(red: 0.94, green: 0.97, blue: 0.94)
         case .charcoal: Color(red: 0.96, green: 0.96, blue: 0.96)
         }
     }
 
     var cardDark: Color {
         switch self {
-        case .sage:     Color(red: 0.15, green: 0.16, blue: 0.15)
-        case .cream:    Color(red: 0.18, green: 0.16, blue: 0.14)
+        case .sage: Color(red: 0.15, green: 0.16, blue: 0.15)
+        case .cream: Color(red: 0.18, green: 0.16, blue: 0.14)
         case .midnight: Color(red: 0.10, green: 0.12, blue: 0.18)
-        case .ocean:    Color(red: 0.12, green: 0.15, blue: 0.20)
-        case .sunset:   Color(red: 0.18, green: 0.14, blue: 0.13)
+        case .ocean: Color(red: 0.12, green: 0.15, blue: 0.20)
+        case .sunset: Color(red: 0.18, green: 0.14, blue: 0.13)
         case .lavender: Color(red: 0.16, green: 0.14, blue: 0.20)
-        case .rose:     Color(red: 0.18, green: 0.14, blue: 0.16)
-        case .amber:    Color(red: 0.18, green: 0.16, blue: 0.12)
-        case .forest:   Color(red: 0.12, green: 0.16, blue: 0.13)
+        case .rose: Color(red: 0.18, green: 0.14, blue: 0.16)
+        case .amber: Color(red: 0.18, green: 0.16, blue: 0.12)
+        case .forest: Color(red: 0.12, green: 0.16, blue: 0.13)
         case .charcoal: Color(red: 0.14, green: 0.14, blue: 0.14)
         }
     }
@@ -109,7 +113,8 @@ enum TendrilAppTheme: String, CaseIterable, Identifiable {
 // MARK: - Theme Manager
 
 @Observable
-final class ThemeManager: @unchecked Sendable {
+@MainActor
+final class ThemeManager {
     static let shared = ThemeManager()
 
     var currentTheme: TendrilAppTheme {
@@ -120,7 +125,7 @@ final class ThemeManager: @unchecked Sendable {
 
     private init() {
         let saved = UserDefaults.standard.string(forKey: "appTheme") ?? "sage"
-        self.currentTheme = TendrilAppTheme(rawValue: saved) ?? .sage
+        currentTheme = TendrilAppTheme(rawValue: saved) ?? .sage
     }
 
     func setTheme(_ theme: TendrilAppTheme) {
@@ -128,17 +133,8 @@ final class ThemeManager: @unchecked Sendable {
     }
 }
 
-// MARK: - Environment Key
-
-private struct AppThemeKey: EnvironmentKey {
-    static let defaultValue: TendrilAppTheme = .sage
-}
-
 extension EnvironmentValues {
-    var appTheme: TendrilAppTheme {
-        get { self[AppThemeKey.self] }
-        set { self[AppThemeKey.self] = newValue }
-    }
+    @Entry var appTheme: TendrilAppTheme = .sage
 }
 
 // MARK: - Color Palette
@@ -160,7 +156,7 @@ extension Color {
 
 // MARK: - Typography
 
-struct TendrilFont {
+enum TendrilFont {
     static func largeTitle(_ weight: Font.Weight = .bold) -> Font {
         .system(size: 34, weight: weight, design: .rounded)
     }
@@ -267,9 +263,9 @@ enum TendrilGradient {
     static let onboardingBackground = LinearGradient(
         colors: {
             #if os(watchOS)
-            return [Color.black, Color.tendrilGreen.opacity(0.05)]
+                return [Color.black, Color.tendrilGreen.opacity(0.05)]
             #else
-            return [Color(.systemBackground), Color.tendrilGreen.opacity(0.05)]
+                return [Color(.systemBackground), Color.tendrilGreen.opacity(0.05)]
             #endif
         }(),
         startPoint: .top,
@@ -303,9 +299,9 @@ enum TendrilGradient {
     /// Paywall hero gradient
     static let paywallHero: LinearGradient = {
         #if os(watchOS)
-        let bgColor = Color.black
+            let bgColor = Color.black
         #else
-        let bgColor = Color(.systemGroupedBackground)
+            let bgColor = Color(.systemGroupedBackground)
         #endif
         return LinearGradient(
             colors: [

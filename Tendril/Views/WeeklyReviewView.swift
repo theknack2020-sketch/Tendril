@@ -7,6 +7,8 @@ struct WeeklyReviewView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.colorScheme) private var colorScheme
+    @ScaledMetric(relativeTo: .largeTitle) private var reviewHeroSize: CGFloat = 64
+    @ScaledMetric(relativeTo: .title) private var lockedIconSize: CGFloat = 32
     @State private var showingPaywall = false
     private let subscriptions = SubscriptionManager.shared
 
@@ -99,10 +101,11 @@ struct WeeklyReviewView: View {
                     .frame(width: 80, height: 80)
 
                 Image(systemName: "lock.fill")
-                    .font(.system(size: 32))
+                    .font(.system(size: lockedIconSize))
                     .foregroundStyle(.orange)
                     .shadow(color: .orange.opacity(0.3), radius: 12, x: 0, y: 4)
                     .symbolEffect(.pulse, options: .repeating)
+                    .accessibilityHidden(true)
             }
 
             Text("Weekly Review is a Premium Feature")
@@ -240,7 +243,7 @@ struct WeeklyReviewView: View {
     private var weeklyReviewBigNumber: some View {
         VStack(spacing: 4) {
             Text("\(Int(weeklyConsistency * 100))%")
-                .font(.system(size: 64, weight: .bold, design: .rounded).monospacedDigit())
+                .font(.system(size: reviewHeroSize, weight: .bold, design: .rounded).monospacedDigit())
                 .foregroundStyle(consistencyColor)
                 .contentTransition(.numericText())
                 .shadow(color: consistencyColor.opacity(0.2), radius: 8, x: 0, y: 4)
@@ -283,21 +286,21 @@ struct WeeklyReviewView: View {
         VStack(alignment: .leading, spacing: TendrilSpacing.sm) {
             HStack(spacing: 6) {
                 Image(systemName: icon)
-                    .font(.system(size: 14))
+                    .font(.callout)
                     .foregroundStyle(iconColor)
                     .accessibilityHidden(true)
                 Text(title)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(.secondary)
             }
 
             Text(value)
-                .font(.system(size: 17, weight: .bold, design: .rounded))
+                .font(.body.weight(.bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
 
             Text(detail)
-                .font(.system(size: 12))
+                .font(.footnote)
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -347,13 +350,13 @@ struct WeeklyReviewView: View {
                             .overlay {
                                 if ratio > 0 {
                                     Text("\(Int(ratio * 100))%")
-                                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                                        .font(.caption2.weight(.bold))
                                         .foregroundStyle(.white.opacity(0.8))
                                 }
                             }
 
                         Text(day.formatted(.dateTime.weekday(.narrow)))
-                            .font(.system(size: 10, weight: .medium))
+                            .font(.caption2.weight(.medium))
                             .foregroundStyle(.secondary)
                     }
                     .accessibilityElement(children: .combine)
@@ -397,13 +400,13 @@ struct WeeklyReviewView: View {
                 let ratio = Double(weekCompletions(for: habit)) / 7.0
                 HStack(spacing: TendrilSpacing.md) {
                     Image(systemName: habit.icon)
-                        .font(.system(size: 14))
+                        .font(.callout)
                         .foregroundStyle(HabitColor.from(habit.color).color)
                         .frame(width: 20)
                         .accessibilityHidden(true)
 
                     Text(habit.name)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.footnote.weight(.medium))
                         .lineLimit(1)
                         .frame(width: 80, alignment: .leading)
 
@@ -427,7 +430,7 @@ struct WeeklyReviewView: View {
                     .frame(height: 8)
 
                     Text("\(weekCompletions(for: habit))/7")
-                        .font(.system(size: 12, weight: .semibold, design: .rounded).monospacedDigit())
+                        .font(.footnote.weight(.semibold).monospacedDigit())
                         .foregroundStyle(.secondary)
                         .frame(width: 28, alignment: .trailing)
                 }
@@ -514,12 +517,12 @@ struct WeeklyReviewView: View {
     private var encouragementCard: some View {
         HStack(spacing: TendrilSpacing.md) {
             Text(encouragementEmoji)
-                .font(.system(size: 32))
+                .font(.title2)
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(encouragementTitle)
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .font(.subheadline.weight(.semibold))
                 Text(encouragement)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -549,10 +552,11 @@ struct WeeklyReviewView: View {
         return VStack(alignment: .leading, spacing: TendrilSpacing.md) {
             HStack(spacing: 8) {
                 Image(systemName: "face.smiling")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.callout.weight(.semibold))
                     .foregroundStyle(Color.tendrilGreen)
+                    .accessibilityHidden(true)
                 Text("Mood Trend")
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .font(.subheadline.weight(.bold))
             }
 
             if hasMoodData {
@@ -562,14 +566,14 @@ struct WeeklyReviewView: View {
                         VStack(spacing: 6) {
                             if let avgMood = averageMood(for: day) {
                                 Text(avgMood.emoji)
-                                    .font(.system(size: 20))
+                                    .font(.title3)
                             } else {
                                 Circle()
                                     .fill(Color(.quaternarySystemFill))
                                     .frame(width: 20, height: 20)
                             }
                             Text(dayLabel(day))
-                                .font(.system(size: 10, weight: .medium, design: .rounded))
+                                .font(.caption2.weight(.medium))
                                 .foregroundStyle(.secondary)
                         }
                         .frame(maxWidth: .infinity)
@@ -584,9 +588,9 @@ struct WeeklyReviewView: View {
                             .font(.title3)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(String(localized: "Weekly average: \(avg.label)"))
-                                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                                .font(.footnote.weight(.semibold))
                             Text(String(localized: "\(moodData.count) mood entries this week"))
-                                .font(.system(size: 11, design: .rounded))
+                                .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -597,8 +601,9 @@ struct WeeklyReviewView: View {
                     Image(systemName: "face.dashed")
                         .font(.title2)
                         .foregroundStyle(.secondary.opacity(0.5))
+                        .accessibilityHidden(true)
                     Text(String(localized: "Complete habits and log your mood to see trends here"))
-                        .font(.system(size: 13, design: .rounded))
+                        .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
                 .padding(.vertical, 8)

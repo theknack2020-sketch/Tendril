@@ -1,5 +1,5 @@
-import SwiftUI
 import StoreKit
+import SwiftUI
 
 struct PaywallView: View {
     @Environment(\.dismiss) private var dismiss
@@ -13,6 +13,7 @@ struct PaywallView: View {
     @State private var showingPrivacyPolicy = false
     @State private var showingTerms = false
     @State private var glowPhase: CGFloat = 0
+    @ScaledMetric(relativeTo: .largeTitle) private var paywallHeroSize: CGFloat = 52
 
     var body: some View {
         NavigationStack {
@@ -68,7 +69,6 @@ struct PaywallView: View {
                 }
                 .ignoresSafeArea()
             )
-            .preferredColorScheme(.dark)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -119,7 +119,7 @@ struct PaywallView: View {
 
                 if reduceMotion {
                     Image(systemName: "leaf.fill")
-                        .font(.system(size: 52, weight: .medium))
+                        .font(.system(size: paywallHeroSize, weight: .medium))
                         .foregroundStyle(
                             LinearGradient(
                                 colors: [.green, Color.tendrilGreen, Color(red: 0.3, green: 0.7, blue: 0.4)],
@@ -131,7 +131,7 @@ struct PaywallView: View {
                 } else {
                     PhaseAnimator([false, true]) { phase in
                         Image(systemName: "leaf.fill")
-                            .font(.system(size: 52, weight: .medium))
+                            .font(.system(size: paywallHeroSize, weight: .medium))
                             .foregroundStyle(
                                 LinearGradient(
                                     colors: [.green, Color.tendrilGreen, Color(red: 0.3, green: 0.7, blue: 0.4)],
@@ -150,7 +150,7 @@ struct PaywallView: View {
 
             VStack(spacing: TendrilSpacing.sm) {
                 Text("Tendril Premium")
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                    .font(.system(.title2, design: .rounded).weight(.bold))
                     .foregroundStyle(.white)
 
                 Text("unlock_premium")
@@ -169,16 +169,16 @@ struct PaywallView: View {
     private var socialProofBanner: some View {
         HStack(spacing: 6) {
             HStack(spacing: 2) {
-                ForEach(0..<5) { _ in
+                ForEach(0 ..< 5) { _ in
                     Image(systemName: "star.fill")
-                        .font(.system(size: 11))
+                        .font(.caption)
                         .foregroundStyle(.yellow)
                 }
             }
             .accessibilityHidden(true)
 
             Text("4.8")
-                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .font(.system(.footnote, design: .rounded).weight(.bold))
                 .foregroundStyle(.white)
 
             Text("·")
@@ -186,7 +186,7 @@ struct PaywallView: View {
                 .accessibilityHidden(true)
 
             Text("Loved by habit builders")
-                .font(.system(size: 13, weight: .medium))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(.white.opacity(0.6))
         }
         .padding(.horizontal, 16)
@@ -210,17 +210,17 @@ struct PaywallView: View {
             // Header
             HStack {
                 Text("Features")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(.white.opacity(0.5))
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 Text("Free")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(.white.opacity(0.5))
                     .frame(width: 56)
 
                 Text("Pro")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .font(.system(.footnote, design: .rounded).weight(.bold))
                     .foregroundStyle(Color.tendrilGreen)
                     .frame(width: 56)
             }
@@ -250,13 +250,13 @@ struct PaywallView: View {
         HStack {
             HStack(spacing: 8) {
                 Image(systemName: row.icon)
-                    .font(.system(size: 14))
+                    .font(.callout)
                     .foregroundStyle(Color.tendrilGreen)
                     .frame(width: 20)
                     .accessibilityHidden(true)
 
                 Text(row.feature)
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.callout.weight(.medium))
                     .foregroundStyle(.white.opacity(0.9))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -265,25 +265,28 @@ struct PaywallView: View {
                 if row.freeAvailable {
                     if let freeLimit = row.freeLimit {
                         Text(freeLimit)
-                            .font(.system(size: 12, weight: .medium, design: .rounded))
+                            .font(.system(.footnote, design: .rounded).weight(.medium))
                             .foregroundStyle(.white.opacity(0.5))
                     } else {
                         Image(systemName: "checkmark")
-                            .font(.system(size: 12, weight: .bold))
+                            .font(.footnote.weight(.bold))
                             .foregroundStyle(.white.opacity(0.4))
+                            .accessibilityHidden(true)
                     }
                 } else {
                     Image(systemName: "xmark")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.caption.weight(.medium))
                         .foregroundStyle(.white.opacity(0.2))
+                        .accessibilityHidden(true)
                 }
             }
             .frame(width: 56)
 
             Image(systemName: "checkmark")
-                .font(.system(size: 12, weight: .bold))
+                .font(.footnote.weight(.bold))
                 .foregroundStyle(Color.tendrilGreen)
                 .frame(width: 56)
+                .accessibilityHidden(true)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 11)
@@ -375,7 +378,7 @@ struct PaywallView: View {
                         .tint(.white)
                 } else {
                     Text(purchaseButtonText)
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                        .font(.system(.body, design: .rounded).weight(.bold))
                 }
             }
             .frame(maxWidth: .infinity)
@@ -438,10 +441,11 @@ struct PaywallView: View {
     private func trustBadge(icon: String, text: String) -> some View {
         VStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.system(size: 18))
+                .font(.headline)
                 .foregroundStyle(.white.opacity(0.4))
+                .accessibilityHidden(true)
             Text(text)
-                .font(.system(size: 10, weight: .medium))
+                .font(.caption2.weight(.medium))
                 .foregroundStyle(.white.opacity(0.4))
         }
     }
@@ -529,7 +533,8 @@ struct PaywallView: View {
 
     private func annualPriceDetail(_ product: Product) -> String {
         let monthlyEquivalent = product.price / 12
-        let formatted = monthlyEquivalent.formatted(.currency(code: product.priceFormatStyle.currencyCode ?? "USD"))
+        let currencyCode = product.priceFormatStyle.currencyCode
+        let formatted = monthlyEquivalent.formatted(.currency(code: currencyCode))
         return String(localized: "per_month_equivalent \(formatted)")
     }
 
@@ -604,9 +609,10 @@ struct PaywallProductCard: View {
                 if isRecommended {
                     HStack(spacing: 4) {
                         Image(systemName: "crown.fill")
-                            .font(.system(size: 10))
+                            .font(.caption2)
+                            .accessibilityHidden(true)
                         Text(badge ?? "BEST VALUE")
-                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .font(.system(.caption, design: .rounded).weight(.bold))
                     }
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -624,16 +630,16 @@ struct PaywallProductCard: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(label)
-                            .font(.system(size: 16, weight: .semibold, design: .rounded))
+                            .font(.system(.callout, design: .rounded).weight(.semibold))
                             .foregroundStyle(.white)
 
                         if let trialText {
                             Text(trialText)
-                                .font(.system(size: 12, weight: .medium))
+                                .font(.footnote.weight(.medium))
                                 .foregroundStyle(Color.tendrilGreen)
                         } else if let priceDetail {
                             Text(priceDetail)
-                                .font(.system(size: 12))
+                                .font(.footnote)
                                 .foregroundStyle(.white.opacity(0.5))
                         }
                     }
@@ -641,7 +647,7 @@ struct PaywallProductCard: View {
                     Spacer()
 
                     Text(product.displayPrice)
-                        .font(.system(size: 20, weight: .bold, design: .rounded).monospacedDigit())
+                        .font(.system(.title3, design: .rounded).weight(.bold).monospacedDigit())
                         .foregroundStyle(.white)
 
                     Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")

@@ -1,9 +1,10 @@
 import Foundation
-import UserNotifications
 import SwiftData
+import UserNotifications
 
 @Observable
-final class NotificationManager: @unchecked Sendable {
+@MainActor
+final class NotificationManager {
     static let shared = NotificationManager()
 
     var isAuthorized = false
@@ -27,7 +28,7 @@ final class NotificationManager: @unchecked Sendable {
     func requestAuthorization() async -> Bool {
         do {
             let granted = try await notificationCenter.requestAuthorization(options: [.alert, .badge, .sound])
-            await MainActor.run { isAuthorized = granted }
+            isAuthorized = granted
             if granted { await scheduleReminder() }
             return granted
         } catch {
@@ -37,9 +38,7 @@ final class NotificationManager: @unchecked Sendable {
 
     func checkAuthorization() async {
         let settings = await notificationCenter.notificationSettings()
-        await MainActor.run {
-            isAuthorized = settings.authorizationStatus == .authorized
-        }
+        isAuthorized = settings.authorizationStatus == .authorized
     }
 
     // MARK: - Scheduling

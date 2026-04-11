@@ -1,6 +1,6 @@
-import SwiftUI
-import SwiftData
 import Charts
+import SwiftData
+import SwiftUI
 
 struct StatsView: View {
     @Query(filter: #Predicate<Habit> { !$0.isArchived }, sort: \Habit.position)
@@ -231,13 +231,13 @@ struct StatsView: View {
                 .annotation(position: .top, spacing: 2) {
                     if entry.rate > 0 {
                         Text("\(Int(entry.rate * 100))%")
-                            .font(.system(size: 9, weight: .bold, design: .rounded))
+                            .font(.caption2.weight(.bold))
                             .foregroundStyle(.secondary)
                     }
                 }
             }
             .chartXAxis {
-                AxisMarks(values: .stride(by: .day)) { value in
+                AxisMarks(values: .stride(by: .day)) { _ in
                     AxisValueLabel(format: .dateTime.weekday(.narrow))
                         .font(.caption2)
                 }
@@ -255,7 +255,7 @@ struct StatsView: View {
                     }
                 }
             }
-            .chartYScale(domain: 0...1)
+            .chartYScale(domain: 0 ... 1)
             .frame(height: 160)
             .padding()
             .background(
@@ -305,7 +305,7 @@ struct StatsView: View {
                     .interpolationMethod(.catmullRom)
                 }
                 .chartXAxis {
-                    AxisMarks(values: .stride(by: .day, count: 2)) { value in
+                    AxisMarks(values: .stride(by: .day, count: 2)) { _ in
                         AxisValueLabel(format: .dateTime.day().month(.abbreviated))
                             .font(.caption2)
                     }
@@ -361,10 +361,11 @@ struct StatsView: View {
                             .font(.title2)
                             .foregroundStyle(.orange)
                             .shadow(color: .orange.opacity(0.3), radius: 8, x: 0, y: 4)
+                            .accessibilityHidden(true)
                     }
 
                     Text("Unlock Advanced Charts")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .font(.subheadline.weight(.semibold))
 
                     Text("Detailed insights with Premium")
                         .font(.caption)
@@ -385,7 +386,7 @@ struct StatsView: View {
 
     private var placeholderBarChart: some View {
         HStack(alignment: .bottom, spacing: 6) {
-            ForEach(0..<7, id: \.self) { i in
+            ForEach(0 ..< 7, id: \.self) { i in
                 RoundedRectangle(cornerRadius: 4)
                     .fill(Color.tendrilGreen.opacity(0.4))
                     .frame(height: CGFloat([35, 50, 28, 60, 45, 55, 40][i]))
@@ -419,7 +420,7 @@ struct StatsView: View {
 
     private var proLabel: some View {
         Text("PRO")
-            .font(.system(size: 9, weight: .bold, design: .rounded))
+            .font(.caption2.weight(.bold))
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background(
@@ -512,12 +513,12 @@ struct StatsView: View {
                             .font(.subheadline.weight(.medium))
                         HStack(spacing: 4) {
                             Text("\(Int(habit.consistency * 100))%")
-                                .font(.system(size: 13, weight: .semibold, design: .rounded).monospacedDigit())
+                                .font(.footnote.weight(.semibold).monospacedDigit())
                                 .contentTransition(.numericText())
                             Text("·")
                             Text("🔥")
                             Text("\(habit.currentStreak)d streak")
-                                .font(.system(size: 13, design: .rounded).monospacedDigit())
+                                .font(.footnote.monospacedDigit())
                                 .contentTransition(.numericText())
                         }
                         .font(.caption)
@@ -561,9 +562,9 @@ struct StatsView: View {
     private var last7DaysData: [DayCompletionEntry] {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: .now)
-        return (0..<7).reversed().compactMap { offset in
+        return (0 ..< 7).reversed().compactMap { offset in
             guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { return nil }
-            let completed = habits.filter { $0.isCompletedOn(day) }.count
+            let completed = habits.count(where: { $0.isCompletedOn(day) })
             let rate = habits.isEmpty ? 0.0 : Double(completed) / Double(habits.count)
             return DayCompletionEntry(date: day, rate: rate)
         }
@@ -573,7 +574,7 @@ struct StatsView: View {
         guard let bestHabit = habits.max(by: { $0.currentStreak < $1.currentStreak }) else { return [] }
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: .now)
-        return (0..<14).reversed().compactMap { offset in
+        return (0 ..< 14).reversed().compactMap { offset in
             guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { return nil }
             let streakAtDay = computeStreakUpTo(day, for: bestHabit)
             return StreakEntry(date: day, streak: streakAtDay)
@@ -614,6 +615,7 @@ struct PremiumStatCard: View {
     let icon: String
     let color: Color
     @State private var appeared = false
+    @ScaledMetric(relativeTo: .title) private var statsSize: CGFloat = 30
 
     var body: some View {
         VStack(spacing: TendrilSpacing.sm) {
@@ -624,7 +626,7 @@ struct PremiumStatCard: View {
                 .accessibilityHidden(true)
 
             Text(value)
-                .font(.system(size: 30, weight: .bold, design: .rounded).monospacedDigit())
+                .font(.system(size: statsSize, weight: .bold, design: .rounded).monospacedDigit())
                 .contentTransition(.numericText())
 
             Text(title)

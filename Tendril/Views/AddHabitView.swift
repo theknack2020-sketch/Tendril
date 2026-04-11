@@ -7,6 +7,7 @@ struct AddHabitView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.colorScheme) private var colorScheme
+    @ScaledMetric(relativeTo: .title) private var habitIconSize: CGFloat = 40
     @Query(filter: #Predicate<Habit> { !$0.isArchived })
     private var existingHabits: [Habit]
 
@@ -109,9 +110,10 @@ struct AddHabitView: View {
             Spacer()
 
             Image(systemName: "lock.fill")
-                .font(.system(size: 40))
+                .font(.system(size: habitIconSize))
                 .foregroundStyle(.orange)
                 .shadow(color: .orange.opacity(0.3), radius: 12, x: 0, y: 4)
+                .accessibilityHidden(true)
 
             Text("Habit Limit Reached")
                 .font(TendrilFont.title(.bold))
@@ -208,6 +210,7 @@ struct AddHabitView: View {
                                         .foregroundStyle(.white)
                                         .transition(.scale.combined(with: .opacity))
                                         .symbolEffect(.bounce, value: selectedColor)
+                                        .accessibilityHidden(true)
                                 }
                             }
                             .scaleEffect(selectedColor == color ? 1.12 : 1.0)
@@ -239,10 +242,11 @@ struct AddHabitView: View {
                         } label: {
                             VStack(spacing: 4) {
                                 Image(systemName: block.icon)
-                                    .font(.system(size: 16))
+                                    .font(.callout)
                                     .foregroundStyle(selectedTimeBlock == block ? block.color : .secondary)
+                                    .accessibilityHidden(true)
                                 Text(block.displayName)
-                                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                                    .font(.caption.weight(.medium))
                                     .foregroundStyle(selectedTimeBlock == block ? .primary : .secondary)
                             }
                             .frame(maxWidth: .infinity)

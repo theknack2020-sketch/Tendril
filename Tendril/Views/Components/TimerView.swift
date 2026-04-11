@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct TimerView: View {
     @Environment(\.modelContext) private var modelContext
@@ -8,6 +8,10 @@ struct TimerView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     let habit: Habit
+
+    @ScaledMetric(relativeTo: .title2) private var timerIconSize: CGFloat = 32
+    @ScaledMetric(relativeTo: .largeTitle) private var largeTimerSize: CGFloat = 56
+    @ScaledMetric(relativeTo: .largeTitle) private var heroTimerSize: CGFloat = 64
 
     @State private var remainingSeconds: TimeInterval = 0
     @State private var isRunning = false
@@ -102,7 +106,7 @@ struct TimerView: View {
                         colors: [
                             habitColor.opacity(isRunning ? 0.12 : 0.06),
                             habitColor.opacity(0.02),
-                            .clear
+                            .clear,
                         ],
                         center: .center,
                         startRadius: 0,
@@ -121,7 +125,7 @@ struct TimerView: View {
     private var habitHeader: some View {
         VStack(spacing: TendrilSpacing.sm) {
             Image(systemName: habit.icon)
-                .font(.system(size: 32))
+                .font(.system(size: timerIconSize))
                 .foregroundStyle(habitColor)
                 .shadow(color: habitColor.opacity(0.3), radius: 8, x: 0, y: 4)
                 .accessibilityHidden(true)
@@ -158,7 +162,7 @@ struct TimerView: View {
                 .shadow(color: habitColor.opacity(0.3), radius: 8, x: 0, y: 0)
 
             // Glow at progress tip
-            if progress > 0.01 && !isCompleted {
+            if progress > 0.01, !isCompleted {
                 Circle()
                     .fill(habitColor.opacity(0.5))
                     .frame(width: 20, height: 20)
@@ -169,7 +173,7 @@ struct TimerView: View {
             }
 
             // Tick marks
-            ForEach(0..<12, id: \.self) { i in
+            ForEach(0 ..< 12, id: \.self) { i in
                 Rectangle()
                     .fill(.primary.opacity(0.08))
                     .frame(width: 1, height: 8)
@@ -197,10 +201,11 @@ struct TimerView: View {
     private var completionOverlay: some View {
         VStack(spacing: TendrilSpacing.sm) {
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 56, weight: .light))
+                .font(.system(size: largeTimerSize, weight: .light))
                 .foregroundStyle(habitColor)
                 .shadow(color: habitColor.opacity(0.3), radius: 8, x: 0, y: 4)
                 .symbolEffect(.bounce, value: isCompleted)
+                .accessibilityHidden(true)
 
             Text("Done!")
                 .font(TendrilFont.title(.bold))
@@ -213,7 +218,7 @@ struct TimerView: View {
 
     private var timeLabel: some View {
         Text(String(format: "%02d:%02d", displayMinutes, displaySeconds))
-            .font(.system(size: 64, weight: .light, design: .rounded))
+            .font(.system(size: heroTimerSize, weight: .light, design: .rounded))
             .monospacedDigit()
             .foregroundStyle(isCompleted ? habitColor : .primary)
             .contentTransition(.numericText())
@@ -352,7 +357,7 @@ struct TimerView: View {
 
                 // Minute tick haptic
                 let newMinute = Int(remainingSeconds) / 60
-                if newMinute != currentMinute && newMinute != Int(totalDuration) / 60 {
+                if newMinute != currentMinute, newMinute != Int(totalDuration) / 60 {
                     minuteTick += 1
                     FeedbackManager.shared.light()
                 }
@@ -407,7 +412,7 @@ struct TimerView: View {
 
     // MARK: - Background Support
 
-    private func handleScenePhaseChange(from oldPhase: ScenePhase, to newPhase: ScenePhase) {
+    private func handleScenePhaseChange(from _: ScenePhase, to newPhase: ScenePhase) {
         switch newPhase {
         case .background:
             if isRunning {

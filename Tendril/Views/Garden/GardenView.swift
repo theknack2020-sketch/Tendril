@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct GardenView: View {
     let habits: [Habit]
@@ -73,6 +73,7 @@ struct GardenView: View {
                         .font(.title)
                         .foregroundStyle(.orange)
                         .shadow(color: .orange.opacity(0.3), radius: 8, x: 0, y: 4)
+                        .accessibilityHidden(true)
 
                     Text("Full Garden View")
                         .font(.subheadline.weight(.semibold))
@@ -133,7 +134,7 @@ struct GardenView: View {
                         .rotationEffect(.degrees(-90))
                         .shadow(color: .white.opacity(0.3), radius: 2, x: 0, y: 0)
                     Text("\(Int(todayProgress * 100))%")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.caption2.weight(.bold))
                         .foregroundStyle(.white)
                         .contentTransition(.numericText())
                 }
@@ -197,7 +198,7 @@ struct GardenView: View {
                             .rotationEffect(.degrees(-90))
                             .shadow(color: .white.opacity(0.3), radius: 2, x: 0, y: 0)
                         Text("\(Int(todayProgress * 100))%")
-                            .font(.system(size: 9, weight: .bold))
+                            .font(.caption2.weight(.bold))
                             .foregroundStyle(.white)
                             .contentTransition(.numericText())
                     }
@@ -281,8 +282,9 @@ struct GardenView: View {
                 Image(systemName: "flame.fill")
                     .font(.caption)
                     .foregroundStyle(.orange)
+                    .accessibilityHidden(true)
                 Text("\(currentStreak)")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(.callout.weight(.bold))
                     .foregroundStyle(.white)
                     .contentTransition(.numericText())
             }
@@ -297,8 +299,9 @@ struct GardenView: View {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.caption)
                     .foregroundStyle(.green)
+                    .accessibilityHidden(true)
                 Text("\(Int(todayProgress * 100))%")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(.callout.weight(.bold))
                     .foregroundStyle(.white)
                     .contentTransition(.numericText())
             }
@@ -348,7 +351,7 @@ struct GardenView: View {
                         .rotationEffect(.degrees(-90))
                         .shadow(color: .white.opacity(0.3), radius: 2, x: 0, y: 0)
                     Text("\(Int(todayProgress * 100))%")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.callout.weight(.bold))
                         .foregroundStyle(.white)
                         .contentTransition(.numericText())
                 }
@@ -374,7 +377,6 @@ struct GardenView: View {
 
     // MARK: - Garden Content
 
-    @ViewBuilder
     private var gardenContent: some View {
         ZStack {
             // Stones (always present)
@@ -429,7 +431,7 @@ struct GardenView: View {
 
             // Bloom particles
             if showBloom {
-                ForEach(0..<6, id: \.self) { i in
+                ForEach(0 ..< 6, id: \.self) { i in
                     BloomParticle(color: [.green, .yellow, .orange, .pink, .mint, .cyan][i])
                         .id(bloomID)
                 }
@@ -471,34 +473,34 @@ struct AmbientSkyBackground: View {
 
     private var skyGradientColors: [Color] {
         if isSunrise {
-            return [
+            [
                 Color(red: 0.95, green: 0.70, blue: 0.50),
                 Color(red: 0.80, green: 0.85, blue: 0.92),
-                Color(red: 0.65, green: 0.78, blue: 0.90)
+                Color(red: 0.65, green: 0.78, blue: 0.90),
             ]
         } else if isSunset {
-            return [
+            [
                 Color(red: 0.90, green: 0.55, blue: 0.40),
                 Color(red: 0.85, green: 0.65, blue: 0.55),
-                Color(red: 0.50, green: 0.55, blue: 0.70)
+                Color(red: 0.50, green: 0.55, blue: 0.70),
             ]
         } else if isDaytime {
             switch stage {
             case .barren:
-                return [Color(red: 0.75, green: 0.82, blue: 0.92), Color(red: 0.88, green: 0.92, blue: 0.96)]
+                [Color(red: 0.75, green: 0.82, blue: 0.92), Color(red: 0.88, green: 0.92, blue: 0.96)]
             case .sprouting:
-                return [Color(red: 0.60, green: 0.78, blue: 0.92), Color(red: 0.82, green: 0.91, blue: 0.96)]
+                [Color(red: 0.60, green: 0.78, blue: 0.92), Color(red: 0.82, green: 0.91, blue: 0.96)]
             case .growing:
-                return [Color(red: 0.48, green: 0.72, blue: 0.92), Color(red: 0.75, green: 0.88, blue: 0.96)]
+                [Color(red: 0.48, green: 0.72, blue: 0.92), Color(red: 0.75, green: 0.88, blue: 0.96)]
             case .flourishing:
-                return [Color(red: 0.40, green: 0.68, blue: 0.92), Color(red: 0.70, green: 0.85, blue: 0.96)]
+                [Color(red: 0.40, green: 0.68, blue: 0.92), Color(red: 0.70, green: 0.85, blue: 0.96)]
             }
         } else {
             // Night
-            return [
+            [
                 Color(red: 0.08, green: 0.10, blue: 0.20),
                 Color(red: 0.12, green: 0.15, blue: 0.28),
-                Color(red: 0.18, green: 0.22, blue: 0.35)
+                Color(red: 0.18, green: 0.22, blue: 0.35),
             ]
         }
     }
@@ -563,7 +565,7 @@ struct GardenParticleCanvas: View {
             Canvas { context, size in
                 let time = timeline.date.timeIntervalSinceReferenceDate
 
-                for i in 0..<particleCount {
+                for i in 0 ..< particleCount {
                     let seed = Double(i) * 137.508 // Golden angle
                     let speed = 0.3 + (seed.truncatingRemainder(dividingBy: 0.5))
                     let t = (time * speed + seed).truncatingRemainder(dividingBy: 20.0) / 20.0
@@ -578,8 +580,8 @@ struct GardenParticleCanvas: View {
                     let color: Color = (i % 3 == 0)
                         ? .white
                         : (i % 3 == 1)
-                            ? Color(red: 0.6, green: 0.85, blue: 0.5)
-                            : Color(red: 0.95, green: 0.90, blue: 0.55)
+                        ? Color(red: 0.6, green: 0.85, blue: 0.5)
+                        : Color(red: 0.95, green: 0.90, blue: 0.55)
 
                     context.opacity = opacity
                     let rect = CGRect(
@@ -628,7 +630,7 @@ struct GardenStageLabel: View {
             Text(stageEmoji)
                 .font(.caption2)
             Text(stageProgressText)
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .font(.caption.weight(.semibold))
                 .foregroundStyle(.white)
         }
         .padding(.horizontal, 10)
@@ -724,7 +726,6 @@ struct FullscreenGardenView: View {
         }
     }
 
-    @ViewBuilder
     private var gardenContentFullscreen: some View {
         ZStack {
             GardenStone(width: 30, height: 18)
@@ -795,7 +796,7 @@ struct FullscreenGardenView: View {
                         .shadow(color: isCurrent ? .white.opacity(0.5) : .clear, radius: 4, x: 0, y: 0)
 
                     Text(stageName(s))
-                        .font(.system(size: 9, weight: isCurrent ? .bold : .regular, design: .rounded))
+                        .font(.caption2.weight(isCurrent ? .bold : .regular))
                         .foregroundStyle(isCurrent ? .white : .white.opacity(0.5))
                 }
                 .frame(maxWidth: .infinity)
@@ -825,11 +826,12 @@ struct FullscreenGardenView: View {
             Image(systemName: icon)
                 .font(.caption)
                 .foregroundStyle(color)
+                .accessibilityHidden(true)
             Text(value)
-                .font(.system(size: 18, weight: .bold, design: .rounded))
+                .font(.headline.weight(.bold))
                 .foregroundStyle(.white)
             Text(label)
-                .font(.system(size: 10, weight: .medium))
+                .font(.caption2.weight(.medium))
                 .foregroundStyle(.white.opacity(0.6))
         }
         .frame(maxWidth: .infinity)

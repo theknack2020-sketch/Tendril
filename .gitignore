@@ -24,6 +24,10 @@ icon-drafts/
 fastlane/AuthKey_*.p8
 fastlane/api_key.json
 
+# Generated marketing assets (regenerated via scripts/generate-promo-images.swift)
+# ASC is the canonical source after upload; PNGs exceed pre-commit large-file limit.
+assets/
+
 # App Store screenshots (large PNGs, don't track in git)
 fastlane/screenshots/
 

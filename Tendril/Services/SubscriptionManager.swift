@@ -1,5 +1,8 @@
+import OSLog
 import StoreKit
 import SwiftUI
+
+private let subscriptionLogger = Logger(subsystem: "com.ufuk.tendril", category: "subscription")
 
 @Observable
 final class SubscriptionManager: @unchecked Sendable {
@@ -17,7 +20,7 @@ final class SubscriptionManager: @unchecked Sendable {
     private let productIDs: Set<String> = [
         "tendril.premium.monthly",
         "tendril.premium.annual",
-        "tendril.premium.lifetime"
+        "tendril.premium.lifetime",
     ]
 
     private var transactionListener: Task<Void, Error>?
@@ -43,7 +46,7 @@ final class SubscriptionManager: @unchecked Sendable {
             let storeProducts = try await Product.products(for: productIDs)
             products = storeProducts.sorted { $0.price < $1.price }
         } catch {
-            print("[Tendril] Failed to load products: \(error)")
+            subscriptionLogger.error("Failed to load products: \(error.localizedDescription, privacy: .public)")
         }
     }
 
@@ -54,7 +57,7 @@ final class SubscriptionManager: @unchecked Sendable {
         let result = try await product.purchase()
 
         switch result {
-        case .success(let verification):
+        case let .success(verification):
             let transaction = try checkVerified(verification)
             purchasedProductIDs.insert(transaction.productID)
             await transaction.finish()
@@ -99,9 +102,9 @@ final class SubscriptionManager: @unchecked Sendable {
         let manager = self
         return Task.detached {
             for await result in Transaction.updates {
-                if case .verified(let transaction) = result {
+                if case let .verified(transaction) = result {
                     await MainActor.run {
-                        manager.purchasedProductIDs.insert(transaction.productID)
+                        _ = manager.purchasedProductIDs.insert(transaction.productID)
                     }
                     await transaction.finish()
                 }
@@ -113,7 +116,7 @@ final class SubscriptionManager: @unchecked Sendable {
         switch result {
         case .unverified:
             throw StoreError.unverified
-        case .verified(let item):
+        case let .verified(item):
             return item
         }
     }

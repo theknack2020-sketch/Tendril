@@ -7,6 +7,7 @@ struct AccountabilityView: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .largeTitle) private var partnerEmojiHeroSize: CGFloat = 50
     @State private var partners: [AccountabilityPartner] = []
     @State private var showingAddPartner = false
     @State private var newPartnerName = ""
@@ -21,7 +22,7 @@ struct AccountabilityView: View {
         let weekDays = (0 ..< 7).compactMap { calendar.date(byAdding: .day, value: $0, to: weekStart) }
 
         var totalCompleted = 0
-        var totalPossible = habits.count * 7
+        let totalPossible = habits.count * 7
         var daysWithAllDone = 0
 
         for day in weekDays {
@@ -81,12 +82,13 @@ struct AccountabilityView: View {
                 Image(systemName: "chart.bar.fill")
                     .font(.title3)
                     .foregroundStyle(Color.tendrilGreen)
+                    .accessibilityHidden(true)
                 Text("This Week")
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .font(.body.weight(.bold))
                 Spacer()
                 let pct = Int(report.completionRate * 100)
                 Text("\(pct)%")
-                    .font(.system(size: 28, weight: .bold, design: .rounded).monospacedDigit())
+                    .font(.title2.weight(.bold).monospacedDigit())
                     .foregroundStyle(Color.tendrilGreen)
             }
 
@@ -114,10 +116,10 @@ struct AccountabilityView: View {
     private func statCell(value: String, label: String, icon _: String) -> some View {
         VStack(spacing: 4) {
             Text(value)
-                .font(.system(size: 18, weight: .bold, design: .rounded).monospacedDigit())
+                .font(.headline.weight(.bold).monospacedDigit())
                 .contentTransition(.numericText())
             Text(label)
-                .font(.system(size: 10, weight: .medium, design: .rounded))
+                .font(.caption2.weight(.medium))
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
@@ -133,9 +135,10 @@ struct AccountabilityView: View {
             ShareLink(item: report.shareText) {
                 HStack(spacing: 8) {
                     Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.callout.weight(.semibold))
+                        .accessibilityHidden(true)
                     Text("Share Weekly Report")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .font(.subheadline.weight(.semibold))
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
@@ -155,7 +158,7 @@ struct AccountabilityView: View {
             // Quick share to specific partner
             if !partners.isEmpty {
                 Text("Quick share to:")
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(.secondary)
 
                 HStack(spacing: 10) {
@@ -165,7 +168,7 @@ struct AccountabilityView: View {
                                 Text(partner.emoji)
                                     .font(.title2)
                                 Text(partner.name)
-                                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                                    .font(.caption2.weight(.medium))
                                     .foregroundStyle(.primary)
                                     .lineLimit(1)
                             }
@@ -189,7 +192,7 @@ struct AccountabilityView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("Partners")
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .font(.subheadline.weight(.bold))
                 Spacer()
                 Button {
                     FeedbackManager.shared.buttonTap()
@@ -207,11 +210,12 @@ struct AccountabilityView: View {
                     Image(systemName: "person.2")
                         .font(.title2)
                         .foregroundStyle(.secondary.opacity(0.5))
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("No partners yet")
-                            .font(.system(size: 14, weight: .semibold, design: .rounded))
+                            .font(.callout.weight(.semibold))
                         Text("Add a friend to share your progress")
-                            .font(.system(size: 12, design: .rounded))
+                            .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -226,11 +230,11 @@ struct AccountabilityView: View {
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text(partner.name)
-                                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                                .font(.callout.weight(.semibold))
 
                             let formatter = RelativeDateTimeFormatter()
                             Text("Added \(formatter.localizedString(for: partner.addedAt, relativeTo: .now))")
-                                .font(.system(size: 11, design: .rounded))
+                                .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
 
@@ -246,6 +250,7 @@ struct AccountabilityView: View {
                         } label: {
                             Image(systemName: "xmark.circle.fill")
                                 .foregroundStyle(.secondary.opacity(0.4))
+                                .accessibilityHidden(true)
                         }
                         .accessibilityLabel("Remove \(partner.name)")
                     }
@@ -268,7 +273,8 @@ struct AccountabilityView: View {
             VStack(spacing: 24) {
                 // Emoji picker
                 Text(selectedEmoji)
-                    .font(.system(size: 50))
+                    .font(.system(size: partnerEmojiHeroSize))
+                    .accessibilityHidden(true)
 
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
@@ -297,7 +303,7 @@ struct AccountabilityView: View {
 
                 // Name field
                 TextField("Partner's name", text: $newPartnerName)
-                    .font(.system(size: 17, design: .rounded))
+                    .font(.body)
                     .textFieldStyle(.roundedBorder)
                     .padding(.horizontal)
                     .accessibilityLabel("Partner name")

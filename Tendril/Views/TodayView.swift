@@ -9,6 +9,8 @@ struct TodayView: View {
     @Query(filter: #Predicate<Habit> { !$0.isArchived }, sort: \Habit.position)
     private var habits: [Habit]
 
+    @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 42
+
     @State private var showingAddHabit = false
     @State private var showingPaywall = false
     @State private var showAllDoneCelebration = false
@@ -156,9 +158,10 @@ struct TodayView: View {
                         .font(.caption)
                         .foregroundStyle(Color.tendrilGreen)
                         .symbolEffect(.bounce, value: showAllDoneCelebration)
+                        .accessibilityHidden(true)
 
                     Text("\(gardenStage.title) • \(completedCount)/\(habits.count) complete")
-                        .font(.system(size: 13, weight: .medium, design: .rounded))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(.secondary)
                         .contentTransition(.numericText())
                 }
@@ -253,7 +256,7 @@ struct TodayView: View {
                 .frame(width: 3, height: 18)
 
             Text("Today's Habits")
-                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .font(.subheadline.weight(.bold))
                 .foregroundStyle(.primary)
 
             Spacer()
@@ -262,6 +265,7 @@ struct TodayView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "sparkles")
                         .symbolEffect(.bounce, value: showAllDoneCelebration)
+                        .accessibilityHidden(true)
                     Text("all_done")
                 }
                 .font(.caption.weight(.semibold))
@@ -288,15 +292,16 @@ struct TodayView: View {
                         if grouped.keys.count > 1 || block != .anytime {
                             HStack(spacing: 6) {
                                 Image(systemName: block.icon)
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.footnote.weight(.semibold))
                                     .foregroundStyle(block.color)
+                                    .accessibilityHidden(true)
                                 Text(block.displayName)
-                                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                                    .font(.footnote.weight(.bold))
                                     .foregroundStyle(block.color)
 
                                 if block.isCurrentBlock, block != .anytime {
                                     Text("NOW")
-                                        .font(.system(size: 9, weight: .heavy, design: .rounded))
+                                        .font(.caption2.weight(.heavy))
                                         .foregroundStyle(.white)
                                         .padding(.horizontal, 6)
                                         .padding(.vertical, 2)
@@ -307,7 +312,7 @@ struct TodayView: View {
 
                                 let doneCount = blockHabits.filter(\.isCompletedToday).count
                                 Text("\(doneCount)/\(blockHabits.count)")
-                                    .font(.system(size: 12, weight: .medium, design: .rounded).monospacedDigit())
+                                    .font(.footnote.weight(.medium).monospacedDigit())
                                     .foregroundStyle(.secondary)
                                     .contentTransition(.numericText())
                             }
@@ -364,9 +369,10 @@ struct TodayView: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "plus.circle.fill")
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.headline.weight(.semibold))
+                    .accessibilityHidden(true)
                 Text("Add Habit")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .font(.subheadline.weight(.semibold))
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
@@ -397,17 +403,18 @@ struct TodayView: View {
                         .frame(width: 100, height: 100)
 
                     Image(systemName: "leaf.fill")
-                        .font(.system(size: 42))
+                        .font(.system(size: heroSize))
                         .foregroundStyle(Color.tendrilGreen)
                         .symbolEffect(.pulse, options: .repeating, value: true)
+                        .accessibilityHidden(true)
                 }
 
                 Text("Start Your Garden")
-                    .font(.system(size: 24, weight: .bold, design: .rounded))
+                    .font(.title2.weight(.bold))
                     .foregroundStyle(.primary)
 
                 Text("Add your first habit and watch your garden grow with every day of consistency.")
-                    .font(.system(size: 15, weight: .regular))
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 280)
@@ -420,9 +427,10 @@ struct TodayView: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "plus.circle.fill")
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.headline.weight(.semibold))
+                        .accessibilityHidden(true)
                     Text("add_your_first_habit")
-                        .font(.system(size: 16, weight: .semibold, design: .rounded))
+                        .font(.callout.weight(.semibold))
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, 32)

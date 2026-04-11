@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct CalendarHeatmapView: View {
     let habits: [Habit]
@@ -13,7 +13,9 @@ struct CalendarHeatmapView: View {
         self.monthsToShow = monthsToShow
     }
 
-    private var calendar: Calendar { Calendar.current }
+    private var calendar: Calendar {
+        Calendar.current
+    }
 
     private var dateRange: [Date] {
         let today = calendar.startOfDay(for: .now)
@@ -34,7 +36,7 @@ struct CalendarHeatmapView: View {
         let activeHabits = habits.filter { calendar.startOfDay(for: $0.createdAt) <= date }
         guard !activeHabits.isEmpty else { return 0 }
 
-        let completedCount = activeHabits.filter { $0.isCompletedOn(date) }.count
+        let completedCount = activeHabits.count(where: { $0.isCompletedOn(date) })
         return Double(completedCount) / Double(activeHabits.count)
     }
 
@@ -64,7 +66,7 @@ struct CalendarHeatmapView: View {
                 VStack(spacing: cellSpacing) {
                     ForEach(Array(weekdays.enumerated()), id: \.offset) { _, day in
                         Text(day)
-                            .font(.system(size: 9))
+                            .font(.caption2)
                             .foregroundStyle(.secondary)
                             .frame(width: 16, height: cellSize)
                     }
@@ -78,7 +80,7 @@ struct CalendarHeatmapView: View {
                         if let firstDate = dateRange.first {
                             let weekday = calendar.component(.weekday, from: firstDate)
                             let adjustedWeekday = (weekday - calendar.firstWeekday + 7) % 7
-                            ForEach(0..<adjustedWeekday, id: \.self) { _ in
+                            ForEach(0 ..< adjustedWeekday, id: \.self) { _ in
                                 Color.clear.frame(width: cellSize, height: cellSize)
                             }
                         }
@@ -168,7 +170,7 @@ struct CalendarHeatmapView: View {
             // Legend
             HStack(spacing: 4) {
                 Text("Less")
-                    .font(.system(size: 9))
+                    .font(.caption2)
                     .foregroundStyle(.secondary)
                 ForEach([0.0, 0.25, 0.5, 0.75, 1.0], id: \.self) { ratio in
                     RoundedRectangle(cornerRadius: 2)
@@ -176,7 +178,7 @@ struct CalendarHeatmapView: View {
                         .frame(width: 12, height: 12)
                 }
                 Text("More")
-                    .font(.system(size: 9))
+                    .font(.caption2)
                     .foregroundStyle(.secondary)
             }
             .accessibilityElement(children: .combine)

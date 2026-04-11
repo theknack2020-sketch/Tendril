@@ -7,6 +7,8 @@ struct ProgramBrowserView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .title) private var headerIconSize: CGFloat = 32
+    @ScaledMetric(relativeTo: .title) private var installedIconSize: CGFloat = 48
 
     @State private var showingPaywall = false
     @State private var installedProgram: HabitProgram?
@@ -20,15 +22,15 @@ struct ProgramBrowserView: View {
                     // Header
                     VStack(spacing: 8) {
                         Image(systemName: "sparkles")
-                            .font(.system(size: 32))
+                            .font(.system(size: headerIconSize))
                             .foregroundStyle(Color.tendrilGreen)
                             .accessibilityHidden(true)
 
                         Text(String(localized: "Habit Programs"))
-                            .font(.system(size: 24, weight: .bold, design: .rounded))
+                            .font(.title2.weight(.bold))
 
                         Text(String(localized: "Curated routines designed by wellness experts"))
-                            .font(.system(size: 14, design: .rounded))
+                            .font(.callout)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                     }
@@ -121,15 +123,16 @@ struct ProgramBrowserView: View {
     private func installedOverlay(_ program: HabitProgram) -> some View {
         VStack(spacing: 12) {
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 48))
+                .font(.system(size: installedIconSize))
                 .foregroundStyle(.green)
                 .symbolEffect(.bounce, value: installedProgram != nil)
+                .accessibilityHidden(true)
 
             Text(String(localized: "\(program.name) added!"))
-                .font(.system(size: 17, weight: .bold, design: .rounded))
+                .font(.body.weight(.bold))
 
             Text(String(localized: "\(program.habits.count) habits added to your routine"))
-                .font(.system(size: 13, design: .rounded))
+                .font(.footnote)
                 .foregroundStyle(.secondary)
         }
         .padding(32)
@@ -150,6 +153,7 @@ struct ProgramCard: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .title3) private var programIconSize: CGFloat = 20
 
     private var accentColor: Color {
         HabitColor.from(program.accentColor).color
@@ -170,24 +174,26 @@ struct ProgramCard: View {
                         .frame(width: 44, height: 44)
 
                     Image(systemName: program.icon)
-                        .font(.system(size: 20))
+                        .font(.system(size: programIconSize))
                         .foregroundStyle(accentColor)
+                        .accessibilityHidden(true)
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(program.name)
-                            .font(.system(size: 16, weight: .bold, design: .rounded))
+                            .font(.callout.weight(.bold))
 
                         if isLocked {
                             Image(systemName: "crown.fill")
-                                .font(.system(size: 10))
+                                .font(.caption2)
                                 .foregroundStyle(.orange)
+                                .accessibilityHidden(true)
                         }
                     }
 
                     Text(program.subtitle)
-                        .font(.system(size: 12, design: .rounded))
+                        .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
 
@@ -195,7 +201,7 @@ struct ProgramCard: View {
 
                 // Duration badge
                 Text(program.duration)
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .font(.caption.weight(.semibold))
                     .foregroundStyle(accentColor)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
@@ -207,9 +213,10 @@ struct ProgramCard: View {
                 ForEach(program.habits) { template in
                     HStack(spacing: 4) {
                         Image(systemName: template.icon)
-                            .font(.system(size: 10))
+                            .font(.caption2)
+                            .accessibilityHidden(true)
                         Text(template.name)
-                            .font(.system(size: 11, weight: .medium, design: .rounded))
+                            .font(.caption.weight(.medium))
                     }
                     .foregroundStyle(isLocked ? .secondary : .primary)
                     .padding(.horizontal, 10)
@@ -264,9 +271,10 @@ struct ProgramCard: View {
         let countText = "\(program.habits.count)"
         HStack(spacing: 6) {
             Image(systemName: isLocked ? "lock.fill" : "plus.circle.fill")
-                .font(.system(size: isLocked ? 12 : 14))
+                .font(isLocked ? .footnote : .callout)
+                .accessibilityHidden(true)
             Text(isLocked ? "Unlock with Pro" : "Add \(countText) Habits")
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                .font(.callout.weight(.semibold))
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)

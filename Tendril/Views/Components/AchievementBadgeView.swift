@@ -67,27 +67,30 @@ struct AchievementBadgeView: View {
                             .foregroundStyle(achievement.color)
                             .shadow(color: achievement.color.opacity(0.3), radius: 4, x: 0, y: 2)
                             .symbolEffect(.bounce, value: isEarned)
+                            .accessibilityHidden(true)
                     } else {
                         ZStack {
                             Image(systemName: achievement.icon)
                                 .font(.title2)
                                 .foregroundStyle(.gray.opacity(0.2))
+                                .accessibilityHidden(true)
 
                             Image(systemName: "lock.fill")
                                 .font(.caption)
                                 .foregroundStyle(.gray.opacity(0.5))
                                 .offset(x: 12, y: 12)
+                                .accessibilityHidden(true)
                         }
                     }
                 }
                 // Subtle pulse animation for earned badges
                 .scaleEffect(isPulsing && isEarned ? 1.04 : 1.0)
                 .onAppear {
-                    guard isEarned && !reduceMotion else { return }
+                    guard isEarned, !reduceMotion else { return }
                     withAnimation(
                         .easeInOut(duration: 2.0)
-                        .repeatForever(autoreverses: true)
-                        .delay(Double.random(in: 0...1))
+                            .repeatForever(autoreverses: true)
+                            .delay(Double.random(in: 0 ... 1))
                     ) {
                         isPulsing = true
                     }
@@ -120,6 +123,7 @@ struct AchievementDetailSheet: View {
     let achievement: Achievement
     let isEarned: Bool
     @Environment(\.dismiss) private var dismiss
+    @ScaledMetric(relativeTo: .title) private var badgeDetailIconSize: CGFloat = 36
 
     var body: some View {
         NavigationStack {
@@ -134,7 +138,7 @@ struct AchievementDetailSheet: View {
                             RadialGradient(
                                 colors: [
                                     isEarned ? achievement.color.opacity(0.2) : Color(.systemGray5).opacity(0.3),
-                                    .clear
+                                    .clear,
                                 ],
                                 center: .center,
                                 startRadius: 30,
@@ -174,9 +178,10 @@ struct AchievementDetailSheet: View {
                     }
 
                     Image(systemName: isEarned ? achievement.icon : "lock.fill")
-                        .font(.system(size: 36))
+                        .font(.system(size: badgeDetailIconSize))
                         .foregroundStyle(isEarned ? achievement.color : .gray.opacity(0.4))
                         .shadow(color: isEarned ? achievement.color.opacity(0.3) : .clear, radius: 6, x: 0, y: 3)
+                        .accessibilityLabel(isEarned ? "Earned: \(achievement.title)" : "Locked achievement")
                 }
                 .animatedAppear(delay: 0)
 

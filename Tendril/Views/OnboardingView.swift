@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 // MARK: - Onboarding Pulsing Glow Phase
 
@@ -17,6 +17,7 @@ struct OnboardingView: View {
     @State private var habitName = ""
     @State private var selectedIcon = "sun.max"
     @State private var appeared = false
+    @ScaledMetric(relativeTo: .largeTitle) private var onboardingHeroSize: CGFloat = 64
 
     private let totalPages = 4
 
@@ -39,7 +40,7 @@ struct OnboardingView: View {
             gradientColors: [
                 Color(red: 0.08, green: 0.10, blue: 0.09),
                 Color(red: 0.12, green: 0.18, blue: 0.13),
-                Color(red: 0.06, green: 0.08, blue: 0.07)
+                Color(red: 0.06, green: 0.08, blue: 0.07),
             ],
             featureBullets: []
         ),
@@ -51,13 +52,13 @@ struct OnboardingView: View {
             gradientColors: [
                 Color(red: 0.10, green: 0.09, blue: 0.08),
                 Color(red: 0.16, green: 0.15, blue: 0.12),
-                Color(red: 0.07, green: 0.07, blue: 0.06)
+                Color(red: 0.07, green: 0.07, blue: 0.06),
             ],
             featureBullets: [
                 ("checkmark.circle.fill", "Track habits with a single tap"),
                 ("bell.fill", "Smart reminders at the right time"),
                 ("leaf.fill", "Watch your zen garden bloom"),
-                ("chart.bar.fill", "Beautiful stats & streaks")
+                ("chart.bar.fill", "Beautiful stats & streaks"),
             ]
         ),
         // Privacy Promise
@@ -68,7 +69,7 @@ struct OnboardingView: View {
             gradientColors: [
                 Color(red: 0.08, green: 0.08, blue: 0.12),
                 Color(red: 0.12, green: 0.13, blue: 0.20),
-                Color(red: 0.06, green: 0.06, blue: 0.09)
+                Color(red: 0.06, green: 0.06, blue: 0.09),
             ],
             featureBullets: []
         ),
@@ -80,10 +81,10 @@ struct OnboardingView: View {
             gradientColors: [
                 Color(red: 0.06, green: 0.10, blue: 0.08),
                 Color(red: 0.10, green: 0.16, blue: 0.12),
-                Color(red: 0.05, green: 0.08, blue: 0.06)
+                Color(red: 0.05, green: 0.08, blue: 0.06),
             ],
             featureBullets: []
-        )
+        ),
     ]
 
     // MARK: - Body
@@ -107,7 +108,7 @@ struct OnboardingView: View {
                             }
                         } label: {
                             Text("Skip")
-                                .font(.system(size: 15, weight: .medium, design: .rounded))
+                                .font(.system(.subheadline, design: .rounded).weight(.medium))
                                 .foregroundStyle(.white.opacity(0.5))
                                 .padding(.horizontal, 16)
                                 .padding(.vertical, 8)
@@ -123,7 +124,7 @@ struct OnboardingView: View {
 
                 // Page content
                 TabView(selection: $currentPage) {
-                    ForEach(0..<totalPages, id: \.self) { index in
+                    ForEach(0 ..< totalPages, id: \.self) { index in
                         if index < 3 {
                             infoPage(index: index)
                                 .tag(index)
@@ -143,7 +144,6 @@ struct OnboardingView: View {
                     .frame(maxWidth: sizeClass == .regular ? 500 : .infinity)
             }
         }
-        .preferredColorScheme(.dark)
         .onAppear {
             withAnimation(reduceMotion ? .none : .easeOut(duration: 0.6)) {
                 appeared = true
@@ -179,7 +179,7 @@ struct OnboardingView: View {
             // Title
             VStack(spacing: 14) {
                 Text(String(localized: String.LocalizationValue(page.titleKey)))
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                    .font(.system(.title, design: .rounded).weight(.bold))
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
                     .shadow(color: .white.opacity(0.08), radius: 12, x: 0, y: 0)
@@ -215,7 +215,7 @@ struct OnboardingView: View {
                 glowCircles()
 
                 Image(systemName: systemName)
-                    .font(.system(size: 64, weight: .medium))
+                    .font(.system(size: onboardingHeroSize, weight: .medium))
                     .foregroundStyle(Color.tendrilGreen)
             } else {
                 // PhaseAnimator: auto-cycling pulsing glow (3 phases)
@@ -232,7 +232,7 @@ struct OnboardingView: View {
                 }
 
                 Image(systemName: systemName)
-                    .font(.system(size: 64, weight: .medium))
+                    .font(.system(size: onboardingHeroSize, weight: .medium))
                     .foregroundStyle(Color.tendrilGreen)
                     .symbolEffect(.bounce, value: currentPage)
             }
@@ -249,7 +249,7 @@ struct OnboardingView: View {
                     RadialGradient(
                         colors: [
                             Color.tendrilGreen.opacity(0.06),
-                            Color.tendrilGreen.opacity(0)
+                            Color.tendrilGreen.opacity(0),
                         ],
                         center: .center,
                         startRadius: 0,
@@ -265,7 +265,7 @@ struct OnboardingView: View {
                         colors: [
                             Color.tendrilGreen.opacity(0.15),
                             Color.tendrilGreen.opacity(0.05),
-                            Color.clear
+                            Color.clear,
                         ],
                         center: .center,
                         startRadius: 0,
@@ -299,14 +299,15 @@ struct OnboardingView: View {
             ForEach(Array(bullets.enumerated()), id: \.offset) { index, bullet in
                 HStack(spacing: 14) {
                     Image(systemName: bullet.icon)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.callout.weight(.semibold))
                         .foregroundStyle(Color.tendrilGreen)
                         .frame(width: 28, height: 28)
                         .background(Color.tendrilGreen.opacity(0.15))
                         .clipShape(Circle())
+                        .accessibilityHidden(true)
 
                     Text(bullet.text)
-                        .font(.system(size: 16, weight: .medium, design: .rounded))
+                        .font(.system(.callout, design: .rounded).weight(.medium))
                         .foregroundStyle(.white.opacity(0.85))
                 }
                 .opacity(appeared ? 1 : 0)
@@ -333,7 +334,7 @@ struct OnboardingView: View {
 
             VStack(spacing: 14) {
                 Text(String(localized: "onboarding_create_title"))
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                    .font(.system(.title, design: .rounded).weight(.bold))
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
 
@@ -351,7 +352,7 @@ struct OnboardingView: View {
                     String(localized: "habit_placeholder"),
                     text: $habitName
                 )
-                .font(.system(size: 17, weight: .regular, design: .rounded))
+                .font(.system(.body, design: .rounded))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
@@ -388,7 +389,7 @@ struct OnboardingView: View {
             ("figure.walk", "Walk"),
             ("book", "Read"),
             ("drop", "Drink Water"),
-            ("bed.double", "Sleep Early")
+            ("bed.double", "Sleep Early"),
         ]
 
         return ScrollView(.horizontal, showsIndicators: false) {
@@ -403,10 +404,10 @@ struct OnboardingView: View {
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: icon)
-                                .font(.system(size: 12, weight: .medium))
+                                .font(.footnote.weight(.medium))
                                 .accessibilityHidden(true)
                             Text(name)
-                                .font(.system(size: 13, weight: .medium, design: .rounded))
+                                .font(.system(.footnote, design: .rounded).weight(.medium))
                         }
                         .foregroundStyle(habitName == name ? .white : .white.opacity(0.7))
                         .padding(.horizontal, 14)
@@ -452,7 +453,7 @@ struct OnboardingView: View {
 
     private var capsulePageDots: some View {
         HStack(spacing: 8) {
-            ForEach(0..<totalPages, id: \.self) { index in
+            ForEach(0 ..< totalPages, id: \.self) { index in
                 Capsule()
                     .fill(
                         index == currentPage
@@ -493,11 +494,12 @@ struct OnboardingView: View {
         } label: {
             HStack(spacing: 8) {
                 Text(ctaLabel)
-                    .font(.system(size: 17, weight: .semibold, design: .rounded))
+                    .font(.system(.body, design: .rounded).weight(.semibold))
 
                 if currentPage < totalPages - 1 {
                     Image(systemName: "arrow.right")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.callout.weight(.semibold))
+                        .accessibilityHidden(true)
                 }
             }
             .foregroundStyle(.white)
@@ -507,7 +509,7 @@ struct OnboardingView: View {
                 LinearGradient(
                     colors: [
                         Color.tendrilGreen,
-                        Color(red: 0.32, green: 0.52, blue: 0.32)
+                        Color(red: 0.32, green: 0.52, blue: 0.32),
                     ],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing

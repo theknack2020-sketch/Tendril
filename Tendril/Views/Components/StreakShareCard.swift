@@ -6,6 +6,9 @@ struct StreakShareCard: View {
     let streak: Int
     let habitColor: Color
 
+    @ScaledMetric(relativeTo: .largeTitle) private var streakHeroSize: CGFloat = 80
+    @ScaledMetric(relativeTo: .title) private var iconHeroSize: CGFloat = 32
+
     var body: some View {
         ZStack {
             // Multi-color gradient background (sage → forest)
@@ -13,7 +16,7 @@ struct StreakShareCard: View {
                 colors: [
                     Color(red: 0.45, green: 0.63, blue: 0.44),
                     Color(red: 0.35, green: 0.52, blue: 0.38),
-                    Color(red: 0.25, green: 0.42, blue: 0.28)
+                    Color(red: 0.25, green: 0.42, blue: 0.28),
                 ],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
@@ -40,13 +43,13 @@ struct StreakShareCard: View {
                         .foregroundStyle(.white.opacity(0.7))
                         .accessibilityHidden(true)
                     Text("Tendril")
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .font(.callout.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.7))
                     Spacer()
 
                     // Date pill
                     Text(Date.now.formatted(.dateTime.month(.abbreviated).day()))
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .font(.caption.weight(.medium))
                         .foregroundStyle(.white.opacity(0.5))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
@@ -74,7 +77,7 @@ struct StreakShareCard: View {
                             )
                             .frame(width: 80, height: 80)
                         Image(systemName: habitIcon)
-                            .font(.system(size: 32))
+                            .font(.system(size: iconHeroSize))
                             .foregroundStyle(.white)
                             .shadow(color: .white.opacity(0.4), radius: 10, x: 0, y: 0)
                     }
@@ -82,18 +85,18 @@ struct StreakShareCard: View {
 
                     // Big streak number
                     Text("\(streak)")
-                        .font(.system(size: 80, weight: .bold, design: .rounded))
+                        .font(.system(size: streakHeroSize, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
                         .shadow(color: .black.opacity(0.15), radius: 4, x: 0, y: 2)
 
                     Text(String(localized: "day_streak"))
-                        .font(.system(size: 18, weight: .semibold, design: .rounded))
+                        .font(.headline.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.85))
                         .tracking(1)
 
                     // Habit name in glass pill
                     Text(habitName)
-                        .font(.system(size: 15, weight: .medium, design: .rounded))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(.white.opacity(0.7))
                         .padding(.horizontal, 16)
                         .padding(.vertical, 6)
@@ -113,7 +116,7 @@ struct StreakShareCard: View {
                 HStack {
                     Spacer()
                     Text(String(localized: "tracked_with_tendril"))
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .font(.caption.weight(.medium))
                         .foregroundStyle(.white.opacity(0.35))
                 }
             }

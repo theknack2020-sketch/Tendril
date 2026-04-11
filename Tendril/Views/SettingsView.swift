@@ -49,7 +49,7 @@ struct SettingsView: View {
                                         .frame(width: 44, height: 44)
 
                                     Image(systemName: "crown.fill")
-                                        .font(.system(size: 18))
+                                        .font(.headline)
                                         .foregroundStyle(
                                             LinearGradient(
                                                 colors: [.yellow, .orange],
@@ -63,7 +63,7 @@ struct SettingsView: View {
 
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text("upgrade_to_premium")
-                                        .font(.system(size: 16, weight: .semibold, design: .rounded))
+                                        .font(.callout.weight(.semibold))
                                         .foregroundStyle(.primary)
                                     Text("unlimited_desc")
                                         .font(.caption)
@@ -73,7 +73,7 @@ struct SettingsView: View {
                                 Spacer()
 
                                 Image(systemName: "chevron.right")
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.footnote.weight(.semibold))
                                     .foregroundStyle(.secondary)
                                     .accessibilityHidden(true)
                             }
@@ -110,23 +110,24 @@ struct SettingsView: View {
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "sparkles")
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(.callout.weight(.semibold))
                                 .foregroundStyle(Color.tendrilGreen)
                                 .frame(width: 28)
+                                .accessibilityHidden(true)
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(String(localized: "Habit Programs"))
-                                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                    .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(.primary)
                                 Text(String(localized: "Curated routines to get started fast"))
-                                    .font(.system(size: 12, design: .rounded))
+                                    .font(.footnote)
                                     .foregroundStyle(.secondary)
                             }
 
                             Spacer()
 
                             Text("\(ProgramLibrary.all.count)")
-                                .font(.system(size: 13, weight: .bold, design: .rounded).monospacedDigit())
+                                .font(.footnote.weight(.bold).monospacedDigit())
                                 .foregroundStyle(Color.tendrilGreen)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
@@ -135,6 +136,7 @@ struct SettingsView: View {
                             Image(systemName: "chevron.right")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
                         }
                     }
                     .buttonStyle(.plain)
@@ -151,16 +153,17 @@ struct SettingsView: View {
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "person.2.fill")
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(.callout.weight(.semibold))
                                 .foregroundStyle(.orange)
                                 .frame(width: 28)
+                                .accessibilityHidden(true)
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Accountability")
-                                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                    .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(.primary)
                                 Text("Share progress with partners")
-                                    .font(.system(size: 12, design: .rounded))
+                                    .font(.footnote)
                                     .foregroundStyle(.secondary)
                             }
 
@@ -169,6 +172,7 @@ struct SettingsView: View {
                             Image(systemName: "chevron.right")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
                         }
                     }
                     .buttonStyle(.plain)
@@ -239,7 +243,7 @@ struct SettingsView: View {
                                     .frame(width: 36, height: 36)
 
                                 Image(systemName: "heart.fill")
-                                    .font(.system(size: 16))
+                                    .font(.callout)
                                     .foregroundStyle(.pink)
                             }
                             .accessibilityHidden(true)
@@ -256,7 +260,7 @@ struct SettingsView: View {
 
                             // Status badge
                             Text("Connected")
-                                .font(.system(size: 11, weight: .medium, design: .rounded))
+                                .font(.caption.weight(.medium))
                                 .foregroundStyle(.green)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
@@ -371,7 +375,7 @@ struct SettingsView: View {
                                 .frame(width: 48, height: 48)
 
                             Image(systemName: "leaf.fill")
-                                .font(.system(size: 22))
+                                .font(.title3)
                                 .foregroundStyle(
                                     LinearGradient(
                                         colors: [.green, Color.tendrilGreen],
@@ -384,7 +388,7 @@ struct SettingsView: View {
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Tendril")
-                                .font(.system(size: 16, weight: .semibold, design: .rounded))
+                                .font(.callout.weight(.semibold))
                             Text("Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -439,7 +443,7 @@ struct SettingsView: View {
                                 .frame(width: 36, height: 36)
 
                             Image(systemName: "lock.shield.fill")
-                                .font(.system(size: 16))
+                                .font(.callout)
                                 .foregroundStyle(.green)
                         }
                         .accessibilityHidden(true)
@@ -496,8 +500,9 @@ struct SettingsView: View {
                 .frame(width: 3, height: 14)
 
             Image(systemName: icon)
-                .font(.system(size: 11))
+                .font(.caption)
                 .foregroundStyle(color)
+                .accessibilityHidden(true)
 
             Text(title)
         }
@@ -516,8 +521,9 @@ struct SettingsView: View {
                 .frame(width: 3, height: 14)
 
             Image(systemName: icon)
-                .font(.system(size: 11))
+                .font(.caption)
                 .foregroundStyle(color)
+                .accessibilityHidden(true)
 
             Text(title)
         }
@@ -528,7 +534,7 @@ struct SettingsView: View {
     private func settingsRow(icon: String, title: String, color: Color) -> some View {
         HStack {
             Image(systemName: icon)
-                .font(.system(size: 14))
+                .font(.callout)
                 .foregroundStyle(color)
                 .frame(width: 24)
                 .accessibilityHidden(true)
@@ -536,7 +542,7 @@ struct SettingsView: View {
                 .foregroundStyle(.primary)
             Spacer()
             Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.footnote.weight(.semibold))
                 .foregroundStyle(Color(.tertiaryLabel))
                 .accessibilityHidden(true)
         }
@@ -586,9 +592,10 @@ struct SettingsView: View {
                                     .scaleEffect(1.1)
 
                                 Image(systemName: "checkmark")
-                                    .font(.system(size: 14, weight: .bold))
+                                    .font(.callout.weight(.bold))
                                     .foregroundStyle(.white)
                                     .transition(.scale.combined(with: .opacity))
+                                    .accessibilityHidden(true)
                             }
 
                             // Lock overlay
@@ -598,14 +605,15 @@ struct SettingsView: View {
                                     .frame(width: 52, height: 52)
 
                                 Image(systemName: "lock.fill")
-                                    .font(.system(size: 14))
+                                    .font(.callout)
                                     .foregroundStyle(.white.opacity(0.9))
+                                    .accessibilityHidden(true)
                             }
                         }
                         .animation(reduceMotion ? .none : TendrilSpring.bouncy, value: isSelected)
 
                         Text(theme.displayName)
-                            .font(.system(size: 10, weight: isSelected ? .semibold : .medium))
+                            .font(.caption2.weight(isSelected ? .semibold : .medium))
                             .foregroundStyle(isSelected ? theme.accent : .secondary)
                             .lineLimit(1)
                     }
