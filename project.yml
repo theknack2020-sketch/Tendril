@@ -38,17 +38,45 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ufuk.tendril
-        INFOPLIST_KEY_CFBundleDisplayName: Tendril Habits
-        INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.lifestyle"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        INFOPLIST_KEY_UILaunchScreen_Generation: true
-        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
-        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
-        INFOPLIST_KEY_NSHealthShareUsageDescription: "Tendril reads your health data to automatically complete habits like steps, water intake, and exercise."
-        INFOPLIST_KEY_NSHealthUpdateUsageDescription: "Tendril may write health data in a future update."
+        ITSAppUsesNonExemptEncryption: false
+        GENERATE_INFOPLIST_FILE: false
+        TELEMETRYDECK_APP_ID: $(TELEMETRYDECK_APP_ID)
+    info:
+      path: Tendril/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: en
+        CFBundleExecutable: $(EXECUTABLE_NAME)
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundleInfoDictionaryVersion: "6.0"
+        CFBundleName: $(PRODUCT_NAME)
+        CFBundlePackageType: $(PRODUCT_BUNDLE_PACKAGE_TYPE)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen:
+          UIColorName: ""
+          UIImageName: ""
+        UIApplicationSupportsIndirectInputEvents: true
+        CFBundleDisplayName: Tendril Habits
+        LSApplicationCategoryType: public.app-category.lifestyle
+        NSHealthShareUsageDescription: "Tendril reads your health data to automatically complete habits like steps, water intake, and exercise."
+        NSHealthUpdateUsageDescription: "Tendril may write health data in a future update."
+        NSSupportsLiveActivities: true
         ITSAppUsesNonExemptEncryption: false
         TELEMETRYDECK_APP_ID: $(TELEMETRYDECK_APP_ID)
-        NSSupportsLiveActivities: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        "UISupportedInterfaceOrientations~ipad":
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        CFBundleURLTypes:
+          - CFBundleURLName: com.ufuk.tendril
+            CFBundleTypeRole: Editor
+            CFBundleURLSchemes:
+              - tendril
     dependencies:
       - package: TelemetryDeck
     entitlements:
@@ -63,6 +91,8 @@ targets:
     sources:
       - path: TendrilWidget
       - path: Tendril/Models
+      - path: Tendril/Services/CompleteHabitIntent.swift
+      - path: Tendril/Services/StreakCalculator.swift
     info:
       path: TendrilWidget/Info.plist
       properties:

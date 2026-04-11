@@ -231,6 +231,226 @@
         }
       }
     },
+    "notif_categories_header": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notification Types"
+          }
+        }
+      }
+    },
+    "notif_categories_footer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn individual notification types on or off. You can also manage these in Settings → Notifications → Tendril."
+          }
+        }
+      }
+    },
+    "notif_streak_at_risk_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streak at Risk"
+          }
+        }
+      }
+    },
+    "notif_streak_at_risk_caption": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evening alert if you still have a streak to protect."
+          }
+        }
+      }
+    },
+    "notif_streak_at_risk_generic_body": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't lose your streak — finish today's habits."
+          }
+        }
+      }
+    },
+    "notif_streak_at_risk_body_single": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your %d-day streak on %@ is at risk. Tap to complete."
+          }
+        }
+      }
+    },
+    "notif_streak_at_risk_body_multi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d habits still need attention — your longest streak is %d days."
+          }
+        }
+      }
+    },
+    "notif_achievement_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🏆 Achievement Unlocked"
+          }
+        }
+      }
+    },
+    "notif_achievement_body": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You earned: %@"
+          }
+        }
+      }
+    },
+    "notif_achievement_caption": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Celebrate new badges and milestones as you earn them."
+          }
+        }
+      }
+    },
+    "notif_lapsed_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come Back"
+          }
+        }
+      }
+    },
+    "notif_lapsed_caption": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gentle reminders if you've been away from Tendril for a while."
+          }
+        }
+      }
+    },
+    "notif_lapsed_day2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your garden misses you 🌱"
+          }
+        }
+      }
+    },
+    "notif_lapsed_day7": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rekindle your streak — it's still safe."
+          }
+        }
+      }
+    },
+    "notif_lapsed_day14": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One tap to come back."
+          }
+        }
+      }
+    },
+    "notif_weekly_review_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekly Review Ready"
+          }
+        }
+      }
+    },
+    "notif_weekly_review_body": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See how last week went and plan the next."
+          }
+        }
+      }
+    },
+    "notif_weekly_review_caption": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Sunday evening recap of your week."
+          }
+        }
+      }
+    },
+    "notif_action_mark_complete": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark Complete"
+          }
+        }
+      }
+    },
+    "notif_action_remind_30": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind in 30 min"
+          }
+        }
+      }
+    },
+    "notif_action_dismiss": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dismiss"
+          }
+        }
+      }
+    },
+    "notif_action_open": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Tendril"
+          }
+        }
+      }
+    },
     "unlock_premium": {
       "localizations": {
         "en": {

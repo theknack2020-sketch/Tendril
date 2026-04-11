@@ -94,11 +94,17 @@ enum TelemetryService {
 
     // MARK: - Achievement Events
 
-    static func achievementUnlocked(id: String) {
+    static func achievementUnlocked(id: String, displayName: String? = nil) {
         send("achievement_unlocked", with: ["achievement_id": id])
         Task { @MainActor in
             ReviewManager.shared.recordPositiveAction(.achievementUnlocked)
         }
+        // Celebrate the unlock with a local notification so the moment still
+        // lands if the user missed the in-app confetti.
+        NotificationManager.fireAchievementUnlock(
+            achievementName: displayName ?? id,
+            achievementID: id
+        )
     }
 
     // MARK: - Subscription Events
@@ -113,6 +119,29 @@ enum TelemetryService {
 
     static func purchaseFailed(productID: String) {
         send("purchase_failed", with: ["product_id": productID])
+    }
+
+    // MARK: - Notification Events
+
+    /// Fired whenever a local notification is successfully scheduled.
+    static func notificationScheduled(category: String) {
+        send("notification_scheduled", with: ["category": category])
+    }
+
+    /// Fired from `willPresent` when a notification is about to surface to
+    /// the user while the app is in the foreground. Background deliveries
+    /// are not counted here.
+    static func notificationFired(category: String) {
+        send("notification_fired", with: ["category": category])
+    }
+
+    /// Fired when the user interacts with a notification action or taps the
+    /// notification body.
+    static func notificationActionTaken(category: String, action: String) {
+        send("notification_action_taken", with: [
+            "category": category,
+            "action": action,
+        ])
     }
 
     // MARK: - App Lifecycle

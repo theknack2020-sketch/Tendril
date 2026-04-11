@@ -16,6 +16,11 @@ struct GardenView: View {
     private let gardenStageTip = GardenStageTip()
     @Environment(\.horizontalSizeClass) private var sizeClass
 
+    // Dynamic Type-aware progress ring sizes
+    @ScaledMetric(relativeTo: .caption) private var compactRingSize: CGFloat = 32
+    @ScaledMetric(relativeTo: .caption) private var wideRingSize: CGFloat = 36
+    @ScaledMetric(relativeTo: .callout) private var fullRingSize: CGFloat = 56
+
     private var stage: GardenStage {
         GardenCalculator.calculateStage(habits: habits)
     }
@@ -86,7 +91,7 @@ struct GardenView: View {
                     GroundLayer(stage: stage)
                     gardenContent
                 }
-                .frame(height: 340)
+                .frame(height: gardenHeight)
                 .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .blur(radius: 4)
                 .allowsHitTesting(false)
@@ -115,7 +120,7 @@ struct GardenView: View {
             }
         }
         .buttonStyle(CardPressButtonStyle())
-        .frame(height: 340)
+        .frame(height: gardenHeight)
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .shadow(color: .black.opacity(0.12), radius: 12, x: 0, y: 6)
         .sheet(isPresented: $showingPaywall) {
@@ -162,13 +167,13 @@ struct GardenView: View {
                         .foregroundStyle(.white)
                         .contentTransition(.numericText())
                 }
-                .frame(width: 36, height: 36)
+                .frame(width: wideRingSize, height: wideRingSize)
                 .accessibilityHidden(true)
             }
             .padding(.trailing, TendrilSpacing.lg)
-            .frame(width: 160)
+            .frame(minWidth: 140, idealWidth: 160, maxWidth: 200)
         }
-        .frame(height: 140)
+        .frame(minHeight: 120, idealHeight: 140, maxHeight: 180)
         .background(
             ZStack {
                 AmbientSkyBackground(stage: stage)
@@ -226,14 +231,14 @@ struct GardenView: View {
                             .foregroundStyle(.white)
                             .contentTransition(.numericText())
                     }
-                    .frame(width: 32, height: 32)
+                    .frame(width: compactRingSize, height: compactRingSize)
                     .accessibilityHidden(true)
                 }
                 .padding(.horizontal, TendrilSpacing.lg)
                 .padding(.bottom, TendrilSpacing.sm)
             }
         }
-        .frame(height: 140)
+        .frame(minHeight: 120, idealHeight: 140, maxHeight: 180)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: 4)
         .accessibilityElement(children: .combine)
@@ -293,8 +298,9 @@ struct GardenView: View {
     }
 
     private var gardenHeight: CGFloat {
-        let screenHeight = UIScreen.main.bounds.height
-        return screenHeight * 0.47
+        // Adaptive height: scales with size class rather than UIScreen.main
+        // so iPad Split View and Stage Manager report the correct window size.
+        sizeClass == .regular ? 420 : 340
     }
 
     // MARK: - Stats Overlay (glass badge)
@@ -379,14 +385,14 @@ struct GardenView: View {
                         .foregroundStyle(.white)
                         .contentTransition(.numericText())
                 }
-                .frame(width: 56, height: 56)
+                .frame(width: fullRingSize, height: fullRingSize)
                 .accessibilityHidden(true)
             }
             .padding()
-            .frame(width: 200)
+            .frame(minWidth: 180, idealWidth: 220, maxWidth: 280)
             .background(.ultraThinMaterial)
         }
-        .frame(height: 340)
+        .frame(minHeight: 300, idealHeight: 340, maxHeight: 420)
         .background(
             ZStack {
                 AmbientSkyBackground(stage: stage)
@@ -681,55 +687,56 @@ struct FullscreenGardenView: View {
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                // Full background
-                AmbientSkyBackground(stage: stage)
-                    .ignoresSafeArea()
+            GeometryReader { proxy in
+                ZStack {
+                    // Full background
+                    AmbientSkyBackground(stage: stage)
+                        .ignoresSafeArea()
 
-                VStack(spacing: 0) {
-                    // Garden takes majority of screen
-                    ZStack {
-                        GroundLayer(stage: stage)
+                    VStack(spacing: 0) {
+                        // Garden takes majority of screen (50% of available height)
+                        ZStack {
+                            GroundLayer(stage: stage)
 
-                        if !reduceMotion {
-                            GardenParticleCanvas(stage: stage)
+                            if !reduceMotion {
+                                GardenParticleCanvas(stage: stage)
+                            }
+
+                            // Plants with subtle parallax
+                            gardenContentFullscreen
                         }
+                        .frame(maxWidth: .infinity)
+                        .frame(height: proxy.size.height * 0.50)
 
-                        // Plants with subtle parallax
-                        gardenContentFullscreen
+                        // Details section
+                        VStack(spacing: TendrilSpacing.xl) {
+                            // Stage progress
+                            VStack(spacing: TendrilSpacing.sm) {
+                                Text(stage.title)
+                                    .font(TendrilFont.title(.bold))
+                                    .foregroundStyle(.white)
+                                Text(stage.subtitle)
+                                    .font(.subheadline)
+                                    .foregroundStyle(.white.opacity(0.7))
+                            }
+                            .animatedAppear(delay: 0.1)
+
+                            // Growth stages timeline
+                            growthTimeline
+                                .animatedAppear(delay: 0.15)
+
+                            // Stats row — adapts to VStack under accessibility Dynamic Type
+                            ViewThatFits(in: .horizontal) {
+                                HStack(spacing: TendrilSpacing.xl) { statPills }
+                                VStack(spacing: TendrilSpacing.md) { statPills }
+                            }
+                            .animatedAppear(delay: 0.2)
+                        }
+                        .padding(.top, TendrilSpacing.xl)
+                        .padding(.horizontal, TendrilSpacing.xl)
+
+                        Spacer()
                     }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: UIScreen.main.bounds.height * 0.50)
-
-                    // Details section
-                    VStack(spacing: TendrilSpacing.xl) {
-                        // Stage progress
-                        VStack(spacing: TendrilSpacing.sm) {
-                            Text(stage.title)
-                                .font(TendrilFont.title(.bold))
-                                .foregroundStyle(.white)
-                            Text(stage.subtitle)
-                                .font(.subheadline)
-                                .foregroundStyle(.white.opacity(0.7))
-                        }
-                        .animatedAppear(delay: 0.1)
-
-                        // Growth stages timeline
-                        growthTimeline
-                            .animatedAppear(delay: 0.15)
-
-                        // Stats row
-                        HStack(spacing: TendrilSpacing.xl) {
-                            statPill(icon: "flame.fill", value: "\(currentStreak)", label: "Streak", color: .orange)
-                            statPill(icon: "checkmark.circle.fill", value: "\(Int(todayProgress * 100))%", label: "Today", color: .green)
-                            statPill(icon: "leaf.fill", value: "\(habits.count)", label: "Habits", color: .mint)
-                        }
-                        .animatedAppear(delay: 0.2)
-                    }
-                    .padding(.top, TendrilSpacing.xl)
-                    .padding(.horizontal, TendrilSpacing.xl)
-
-                    Spacer()
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -843,6 +850,14 @@ struct FullscreenGardenView: View {
         case .growing: "Sapling"
         case .flourishing: "Tree"
         }
+    }
+
+    @ViewBuilder
+    private var statPills: some View {
+        let progressPercent = Int(todayProgress * 100)
+        statPill(icon: "flame.fill", value: "\(currentStreak)", label: "Streak", color: .orange)
+        statPill(icon: "checkmark.circle.fill", value: "\(progressPercent)%", label: "Today", color: .green)
+        statPill(icon: "leaf.fill", value: "\(habits.count)", label: "Habits", color: .mint)
     }
 
     private func statPill(icon: String, value: String, label: String, color: Color) -> some View {

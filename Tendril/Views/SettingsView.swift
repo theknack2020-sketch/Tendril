@@ -21,6 +21,14 @@ struct SettingsView: View {
         return Calendar.current.date(from: components) ?? .now
     }()
 
+    // Per-category notification toggles. Keys match
+    // `NotificationCategory.enabledKey` so iOS-level Settings preferences and
+    // in-app toggles stay in sync.
+    @AppStorage("notif.streakAtRisk.enabled") private var streakAtRiskEnabled = true
+    @AppStorage("notif.achievementUnlock.enabled") private var achievementUnlockEnabled = true
+    @AppStorage("notif.lapsedReEngage.enabled") private var lapsedReEngageEnabled = true
+    @AppStorage("notif.weeklyReviewReady.enabled") private var weeklyReviewEnabled = true
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -228,6 +236,42 @@ struct SettingsView: View {
                     Text("notification_footer")
                 }
                 .animatedAppear(delay: 0.03)
+
+                // Notification Categories — granular per-type toggles
+                Section {
+                    notificationCategoryToggle(
+                        title: String(localized: "notif_streak_at_risk_title"),
+                        caption: String(localized: "notif_streak_at_risk_caption"),
+                        isOn: $streakAtRiskEnabled,
+                        category: .streakAtRisk
+                    )
+
+                    notificationCategoryToggle(
+                        title: String(localized: "notif_achievement_title"),
+                        caption: String(localized: "notif_achievement_caption"),
+                        isOn: $achievementUnlockEnabled,
+                        category: .achievementUnlock
+                    )
+
+                    notificationCategoryToggle(
+                        title: String(localized: "notif_lapsed_title"),
+                        caption: String(localized: "notif_lapsed_caption"),
+                        isOn: $lapsedReEngageEnabled,
+                        category: .lapsedReEngage
+                    )
+
+                    notificationCategoryToggle(
+                        title: String(localized: "notif_weekly_review_title"),
+                        caption: String(localized: "notif_weekly_review_caption"),
+                        isOn: $weeklyReviewEnabled,
+                        category: .weeklyReviewReady
+                    )
+                } header: {
+                    settingSectionHeader(icon: "bell.fill", title: "notif_categories_header", color: .blue)
+                } footer: {
+                    Text("notif_categories_footer")
+                }
+                .animatedAppear(delay: 0.04)
 
                 // Apple Health
                 if healthKit.isAvailable {
@@ -529,6 +573,38 @@ struct SettingsView: View {
 
             Text(title)
         }
+    }
+
+    // MARK: - Notification Category Toggle
+
+    private func notificationCategoryToggle(
+        title: String,
+        caption: String,
+        isOn: Binding<Bool>,
+        category: NotificationCategory
+    ) -> some View {
+        Toggle(isOn: isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline.weight(.medium))
+                Text(caption)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .onChange(of: isOn.wrappedValue) { _, enabled in
+            FeedbackManager.shared.selection()
+            // NotificationManager reads the @AppStorage-backed key on its own,
+            // so we only need to notify it to re-apply the scheduling state.
+            Task {
+                if enabled, !notifications.isAuthorized {
+                    _ = await notifications.requestAuthorization()
+                }
+                notifications.setCategory(category, enabled: enabled)
+            }
+        }
+        .accessibilityLabel(title)
+        .accessibilityHint(caption)
     }
 
     // MARK: - Settings Row Helper

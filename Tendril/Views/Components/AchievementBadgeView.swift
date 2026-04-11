@@ -7,6 +7,14 @@ struct AchievementBadgeView: View {
     @State private var isPulsing = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    // Dynamic Type-aware badge sizes. Circles scale together with text so
+    // the badge remains legible at accessibility sizes without breaking the
+    // grid layout on smaller iPhones.
+    @ScaledMetric(relativeTo: .title2) private var badgeOuterGlowSize: CGFloat = 64
+    @ScaledMetric(relativeTo: .title2) private var badgeRingSize: CGFloat = 56
+    @ScaledMetric(relativeTo: .title2) private var badgeFillSize: CGFloat = 51
+    @ScaledMetric(relativeTo: .caption2) private var badgeLabelWidth: CGFloat = 80
+
     var body: some View {
         Button {
             FeedbackManager.shared.selection()
@@ -25,7 +33,7 @@ struct AchievementBadgeView: View {
                                     endRadius: 38
                                 )
                             )
-                            .frame(width: 64, height: 64)
+                            .frame(width: badgeOuterGlowSize, height: badgeOuterGlowSize)
                     }
 
                     // Gradient border ring
@@ -39,12 +47,12 @@ struct AchievementBadgeView: View {
                                 : AngularGradient(colors: [Color(.systemGray4), Color(.systemGray5)], center: .center),
                             lineWidth: 2.5
                         )
-                        .frame(width: 56, height: 56)
+                        .frame(width: badgeRingSize, height: badgeRingSize)
 
                     // Inner fill
                     Circle()
                         .fill(isEarned ? achievement.color.opacity(0.12) : Color(.systemGray5))
-                        .frame(width: 51, height: 51)
+                        .frame(width: badgeFillSize, height: badgeFillSize)
 
                     // Inner glow highlight
                     if isEarned {
@@ -57,7 +65,7 @@ struct AchievementBadgeView: View {
                                     endRadius: 22
                                 )
                             )
-                            .frame(width: 51, height: 51)
+                            .frame(width: badgeFillSize, height: badgeFillSize)
                     }
 
                     // Icon or lock
@@ -102,7 +110,7 @@ struct AchievementBadgeView: View {
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
             }
-            .frame(width: 80)
+            .frame(maxWidth: badgeLabelWidth)
             .opacity(isEarned ? 1 : 0.5)
         }
         .buttonStyle(.plain)
@@ -124,6 +132,9 @@ struct AchievementDetailSheet: View {
     let isEarned: Bool
     @Environment(\.dismiss) private var dismiss
     @ScaledMetric(relativeTo: .title) private var badgeDetailIconSize: CGFloat = 36
+    @ScaledMetric(relativeTo: .largeTitle) private var detailGlowSize: CGFloat = 140
+    @ScaledMetric(relativeTo: .largeTitle) private var detailRingSize: CGFloat = 96
+    @ScaledMetric(relativeTo: .largeTitle) private var detailFillSize: CGFloat = 90
 
     var body: some View {
         NavigationStack {
@@ -145,7 +156,7 @@ struct AchievementDetailSheet: View {
                                 endRadius: 70
                             )
                         )
-                        .frame(width: 140, height: 140)
+                        .frame(width: detailGlowSize, height: detailGlowSize)
 
                     // Border ring
                     Circle()
@@ -158,11 +169,11 @@ struct AchievementDetailSheet: View {
                                 : AngularGradient(colors: [Color(.systemGray4)], center: .center),
                             lineWidth: 3
                         )
-                        .frame(width: 96, height: 96)
+                        .frame(width: detailRingSize, height: detailRingSize)
 
                     Circle()
                         .fill(isEarned ? achievement.color.opacity(0.12) : Color(.systemGray5))
-                        .frame(width: 90, height: 90)
+                        .frame(width: detailFillSize, height: detailFillSize)
 
                     if isEarned {
                         Circle()
@@ -174,7 +185,7 @@ struct AchievementDetailSheet: View {
                                     endRadius: 40
                                 )
                             )
-                            .frame(width: 90, height: 90)
+                            .frame(width: detailFillSize, height: detailFillSize)
                     }
 
                     Image(systemName: isEarned ? achievement.icon : "lock.fill")
@@ -223,9 +234,18 @@ struct AchievementDetailSheet: View {
 
 struct AchievementsSection: View {
     let habits: [Habit]
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     private var earnedAchievements: Set<Achievement> {
         Achievement.earned(habits: habits)
+    }
+
+    /// Adaptive column count: iPad regular width fits 6 across, iPhone keeps
+    /// the original 4-badge grid. Using `.adaptive` lets SwiftUI reflow the
+    /// grid when Dynamic Type stretches each badge past its ideal width.
+    private var adaptiveColumns: [GridItem] {
+        let minBadgeWidth: CGFloat = horizontalSizeClass == .regular ? 96 : 72
+        return [GridItem(.adaptive(minimum: minBadgeWidth), spacing: 12)]
     }
 
     var body: some View {
@@ -243,7 +263,7 @@ struct AchievementsSection: View {
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Achievements: \(earnedAchievements.count) of \(Achievement.allCases.count) earned")
 
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 12) {
+            LazyVGrid(columns: adaptiveColumns, spacing: 12) {
                 ForEach(Achievement.allCases) { achievement in
                     AchievementBadgeView(
                         achievement: achievement,

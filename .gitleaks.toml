@@ -1,0 +1,27 @@
+# Tendril Habits — gitleaks configuration
+#
+# Extends the default gitleaks ruleset and whitelists project-specific
+# localization key patterns that the `generic-api-key` entropy heuristic
+# flags as false positives.
+#
+# These keys live in Localizable.xcstrings and are referenced by name from
+# Swift code. They have high Shannon entropy because they mix lowercase,
+# digits, and underscores, but they are NOT secrets.
+
+title = "Tendril gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Tendril localization keys (notif_*, screen_*, action_*) — high entropy, not secrets"
+regexes = [
+  '''notif_[a-z0-9_]+''',
+  '''screen_[a-z0-9_]+''',
+  '''action_[a-z0-9_]+''',
+  '''tendril\.[a-z0-9_.]+''',
+]
+paths = [
+  '''Tendril/Services/NotificationManager\.swift''',
+  '''Tendril/Resources/Localizable\.xcstrings''',
+]

@@ -11,8 +11,13 @@ struct StatsView: View {
     @State private var showingPaywall = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     private let subscriptions = SubscriptionManager.shared
     private let weeklyReviewTip = WeeklyReviewTip()
+
+    // Dynamic Type-aware sizes for per-habit progress ring and locked-chart badge
+    @ScaledMetric(relativeTo: .title3) private var perHabitRingSize: CGFloat = 32
+    @ScaledMetric(relativeTo: .title2) private var lockedIconCircleSize: CGFloat = 56
 
     /// True once the user has a week of habit completion history — the
     /// threshold at which the Weekly Review summary becomes meaningful.
@@ -99,7 +104,14 @@ struct StatsView: View {
     // MARK: - Overall Stats
 
     private var overallStatsSection: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+        // On iPad regular width, lay the 4 stat cards out in a single row so
+        // wide windows don't waste horizontal space. On iPhone stay 2x2.
+        let columnCount = horizontalSizeClass == .regular ? 4 : 2
+        let columns = Array(
+            repeating: GridItem(.flexible(), spacing: 12),
+            count: columnCount
+        )
+        return LazyVGrid(columns: columns, spacing: 12) {
             PremiumStatCard(
                 title: "Consistency",
                 value: "\(Int(overallConsistency * 100))%",
@@ -376,7 +388,7 @@ struct StatsView: View {
                     ZStack {
                         Circle()
                             .fill(.orange.opacity(0.12))
-                            .frame(width: 56, height: 56)
+                            .frame(width: lockedIconCircleSize, height: lockedIconCircleSize)
 
                         Image(systemName: "lock.fill")
                             .font(.title2)
@@ -526,7 +538,7 @@ struct StatsView: View {
                     Image(systemName: habit.icon)
                         .font(.title3)
                         .foregroundStyle(HabitColor.from(habit.color).color)
-                        .frame(width: 28)
+                        .frame(minWidth: 28, alignment: .center)
                         .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: 2) {
@@ -556,7 +568,7 @@ struct StatsView: View {
                             .stroke(HabitColor.from(habit.color).color, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                             .rotationEffect(.degrees(-90))
                     }
-                    .frame(width: 32, height: 32)
+                    .frame(width: perHabitRingSize, height: perHabitRingSize)
                     .accessibilityHidden(true)
                 }
                 .padding()

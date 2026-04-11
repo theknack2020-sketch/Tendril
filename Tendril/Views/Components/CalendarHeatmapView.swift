@@ -7,6 +7,14 @@ struct CalendarHeatmapView: View {
 
     @State private var selectedDate: Date?
     @State private var tooltipPosition: CGPoint = .zero
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    // Dynamic Type-aware cell and legend sizes. On iPad regular width we
+    // enlarge the cells so the heatmap fills the available space nicely.
+    @ScaledMetric(relativeTo: .caption2) private var baseCellSize: CGFloat = 10
+    @ScaledMetric(relativeTo: .caption2) private var weekdayColumnWidth: CGFloat = 16
+    @ScaledMetric(relativeTo: .caption2) private var legendSwatchSize: CGFloat = 12
+    @ScaledMetric(relativeTo: .caption) private var tooltipSwatchSize: CGFloat = 12
 
     init(habits: [Habit], monthsToShow: Int = 3) {
         self.habits = habits
@@ -55,7 +63,12 @@ struct CalendarHeatmapView: View {
         return Array(symbols[(firstWeekday - 1)...]) + Array(symbols[..<(firstWeekday - 1)])
     }
 
-    private let cellSize: CGFloat = 10
+    /// Effective cell size — scales with Dynamic Type and iPad regular width.
+    private var cellSize: CGFloat {
+        let ipadBoost: CGFloat = horizontalSizeClass == .regular ? 1.4 : 1.0
+        return baseCellSize * ipadBoost
+    }
+
     private let cellSpacing: CGFloat = 3
 
     var body: some View {
@@ -68,7 +81,7 @@ struct CalendarHeatmapView: View {
                         Text(day)
                             .font(.caption2)
                             .foregroundStyle(.secondary)
-                            .frame(width: 16, height: cellSize)
+                            .frame(width: weekdayColumnWidth, height: cellSize)
                     }
                 }
                 .accessibilityHidden(true)
@@ -137,7 +150,7 @@ struct CalendarHeatmapView: View {
                 HStack(spacing: TendrilSpacing.sm) {
                     RoundedRectangle(cornerRadius: 2.5)
                         .fill(cellColor(for: ratio))
-                        .frame(width: 12, height: 12)
+                        .frame(width: tooltipSwatchSize, height: tooltipSwatchSize)
 
                     Text(selected.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
                         .font(.caption.weight(.medium))
@@ -175,7 +188,7 @@ struct CalendarHeatmapView: View {
                 ForEach([0.0, 0.25, 0.5, 0.75, 1.0], id: \.self) { ratio in
                     RoundedRectangle(cornerRadius: 2)
                         .fill(cellColor(for: ratio))
-                        .frame(width: 12, height: 12)
+                        .frame(width: legendSwatchSize, height: legendSwatchSize)
                 }
                 Text("More")
                     .font(.caption2)

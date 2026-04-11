@@ -7,6 +7,7 @@ struct ProgramBrowserView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @ScaledMetric(relativeTo: .title) private var headerIconSize: CGFloat = 32
     @ScaledMetric(relativeTo: .title) private var installedIconSize: CGFloat = 48
 
@@ -15,42 +16,38 @@ struct ProgramBrowserView: View {
 
     private let subscriptions = SubscriptionManager.shared
 
+    /// Single column on iPhone (dense card content); two columns on iPad.
+    private var gridColumns: [GridItem] {
+        let count = horizontalSizeClass == .regular ? 2 : 1
+        return Array(repeating: GridItem(.flexible(), spacing: TendrilSpacing.lg, alignment: .top), count: count)
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: TendrilSpacing.lg) {
-                    // Header
-                    VStack(spacing: 8) {
-                        Image(systemName: "sparkles")
-                            .font(.system(size: headerIconSize))
-                            .foregroundStyle(Color.tendrilGreen)
-                            .accessibilityHidden(true)
+                    header
+                        .animatedAppear()
 
-                        Text(String(localized: "Habit Programs"))
-                            .font(.title2.weight(.bold))
-
-                        Text(String(localized: "Curated routines designed by wellness experts"))
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.top, TendrilSpacing.lg)
-                    .animatedAppear()
-
-                    // Program cards
-                    ForEach(Array(ProgramLibrary.all.enumerated()), id: \.element.id) { index, program in
-                        ProgramCard(
-                            program: program,
-                            isPremium: subscriptions.isPremium,
-                            onInstall: { installProgram(program) },
-                            onUpgrade: { showingPaywall = true }
-                        )
-                        .animatedAppear(delay: Double(index) * 0.06)
+                    LazyVGrid(columns: gridColumns, spacing: TendrilSpacing.lg) {
+                        ForEach(Array(ProgramLibrary.all.enumerated()), id: \.element.id) { index, program in
+                            ProgramCard(
+                                program: program,
+                                isPremium: subscriptions.isPremium,
+                                onInstall: { installProgram(program) },
+                                onUpgrade: {
+                                    FeedbackManager.shared.buttonTap()
+                                    showingPaywall = true
+                                }
+                            )
+                            .animatedAppear(delay: reduceMotion ? 0 : Double(index) * 0.06)
+                        }
                     }
                 }
                 .padding(.horizontal, TendrilSpacing.lg)
                 .padding(.bottom, TendrilSpacing.xxl)
             }
+            .background(backgroundGradient.ignoresSafeArea())
             .navigationTitle(String(localized: "Programs"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -72,18 +69,46 @@ struct ProgramBrowserView: View {
         }
     }
 
+    // MARK: - Header
+
+    private var header: some View {
+        VStack(spacing: TendrilSpacing.sm) {
+            Image(systemName: "sparkles")
+                .font(.system(size: headerIconSize))
+                .foregroundStyle(Color.tendrilGreen)
+                .symbolEffect(.pulse, options: reduceMotion ? .nonRepeating : .repeating)
+                .accessibilityHidden(true)
+
+            Text(String(localized: "Habit Programs"))
+                .font(.title2.weight(.bold))
+
+            Text(String(localized: "Curated routines designed by wellness experts"))
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding(.top, TendrilSpacing.lg)
+    }
+
+    private var backgroundGradient: LinearGradient {
+        LinearGradient(
+            colors: [Color.tendrilGreen.opacity(colorScheme == .dark ? 0.08 : 0.06), Color(.systemBackground)],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+    }
+
     // MARK: - Install Program
 
     private func installProgram(_ program: HabitProgram) {
         if program.isPro, !subscriptions.isPremium {
+            FeedbackManager.shared.buttonTap()
             showingPaywall = true
             return
         }
-
         FeedbackManager.shared.saveSuccess()
         SoundManager.shared.playCelebration()
 
-        // Get max position
         let descriptor = FetchDescriptor<Habit>(sortBy: [SortDescriptor(\Habit.position, order: .reverse)])
         let maxPosition = (try? modelContext.fetch(descriptor).first?.position) ?? -1
         var position = maxPosition + 1
@@ -104,24 +129,18 @@ struct ProgramBrowserView: View {
             position += 1
         }
 
-        // Show success overlay
-        withAnimation(TendrilSpring.bouncy) {
-            installedProgram = program
-        }
+        withAnimation(reduceMotion ? nil : TendrilSpring.bouncy) { installedProgram = program }
 
-        // Auto-dismiss after 2s
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(2))
-            withAnimation(TendrilSpring.gentle) {
-                installedProgram = nil
-            }
+            withAnimation(reduceMotion ? nil : TendrilSpring.gentle) { installedProgram = nil }
         }
     }
 
     // MARK: - Installed Overlay
 
     private func installedOverlay(_ program: HabitProgram) -> some View {
-        VStack(spacing: 12) {
+        VStack(spacing: TendrilSpacing.md) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: installedIconSize))
                 .foregroundStyle(.green)
@@ -135,7 +154,7 @@ struct ProgramBrowserView: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
-        .padding(32)
+        .padding(TendrilSpacing.xxl)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .shadow(color: .black.opacity(0.2), radius: 30, x: 0, y: 15)
         .transition(.scale(scale: 0.8).combined(with: .opacity))
@@ -153,7 +172,7 @@ struct ProgramCard: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .title3) private var programIconSize: CGFloat = 20
+    @ScaledMetric(relativeTo: .title) private var coverIconSize: CGFloat = 40
 
     private var accentColor: Color {
         HabitColor.from(program.accentColor).color
@@ -163,49 +182,100 @@ struct ProgramCard: View {
         program.isPro && !isPremium
     }
 
+    private var cardShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 20, style: .continuous)
+    }
+
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            coverZone
+            cardBody
+        }
+        .background(cardShape.fill(Color.tendrilCard(colorScheme)))
+        .clipShape(cardShape)
+        .overlay(cardShape.strokeBorder(
+            isLocked ? Color.white.opacity(0.04) : accentColor.opacity(0.14),
+            lineWidth: 0.5
+        ))
+        .shadow(color: accentColor.opacity(colorScheme == .dark ? 0.18 : 0.12), radius: 12, x: 0, y: 6)
+        .shadow(color: .black.opacity(colorScheme == .dark ? 0.25 : 0.04), radius: 3, x: 0, y: 1)
+        .accessibilityElement(children: .contain)
+    }
+
+    // MARK: - Cover Zone
+
+    private var coverZone: some View {
+        ZStack(alignment: .topTrailing) {
+            LinearGradient(
+                colors: [accentColor, accentColor.opacity(0.6)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .frame(height: 110)
+            .overlay(alignment: .center) {
+                Image(systemName: program.icon)
+                    .font(.system(size: coverIconSize, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.15), radius: 4, x: 0, y: 2)
+                    .symbolRenderingMode(.hierarchical)
+                    .accessibilityHidden(true)
+            }
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [.white.opacity(0.18), .clear], startPoint: .top, endPoint: .center)
+                    .allowsHitTesting(false)
+            }
+
+            HStack(spacing: 6) {
+                if isLocked { proBadge }
+                durationBadge
+            }
+            .padding(TendrilSpacing.md)
+        }
+    }
+
+    private var durationBadge: some View {
+        Text(program.duration)
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Capsule().fill(.black.opacity(0.25)))
+            .overlay(Capsule().strokeBorder(.white.opacity(0.25), lineWidth: 0.5))
+            .accessibilityLabel("Duration: \(program.duration)")
+    }
+
+    private var proBadge: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "crown.fill")
+                .font(.caption2.weight(.bold))
+                .accessibilityHidden(true)
+            Text("PRO")
+                .font(.caption2.weight(.heavy))
+                .tracking(0.5)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .background(Capsule().fill(.black.opacity(0.3)))
+        .overlay(Capsule().strokeBorder(.white.opacity(0.3), lineWidth: 0.5))
+        .accessibilityLabel("Premium program")
+    }
+
+    // MARK: - Card Body
+
+    private var cardBody: some View {
         VStack(alignment: .leading, spacing: TendrilSpacing.md) {
-            // Header
-            HStack(spacing: 12) {
-                // Icon circle
-                ZStack {
-                    Circle()
-                        .fill(accentColor.opacity(0.12))
-                        .frame(width: 44, height: 44)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(program.name)
+                    .font(.headline.weight(.bold))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
 
-                    Image(systemName: program.icon)
-                        .font(.system(size: programIconSize))
-                        .foregroundStyle(accentColor)
-                        .accessibilityHidden(true)
-                }
-
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(program.name)
-                            .font(.callout.weight(.bold))
-
-                        if isLocked {
-                            Image(systemName: "crown.fill")
-                                .font(.caption2)
-                                .foregroundStyle(.orange)
-                                .accessibilityHidden(true)
-                        }
-                    }
-
-                    Text(program.subtitle)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-
-                Spacer()
-
-                // Duration badge
-                Text(program.duration)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(accentColor)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(accentColor.opacity(0.1), in: Capsule())
+                Text(program.subtitle)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             // Habit pills
@@ -221,30 +291,14 @@ struct ProgramCard: View {
                     .foregroundStyle(isLocked ? .secondary : .primary)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
-                    .background(
-                        Capsule().fill(Color(.tertiarySystemFill))
-                    )
+                    .background(Capsule().fill(Color(.tertiarySystemFill)))
                 }
             }
             .opacity(isLocked ? 0.6 : 1.0)
 
-            // Install button
             installButton
         }
         .padding(TendrilSpacing.lg)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(colorScheme == .dark ? Color.white.opacity(0.04) : Color.white.opacity(0.8))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(
-                            isLocked ? Color.clear : accentColor.opacity(0.15),
-                            lineWidth: 0.5
-                        )
-                )
-        )
-        .shadow(color: .black.opacity(0.06), radius: 8, x: 0, y: 4)
-        .accessibilityElement(children: .contain)
     }
 
     // MARK: - Install Button
@@ -260,7 +314,8 @@ struct ProgramCard: View {
         } label: {
             installButtonLabel
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PrimaryCTAButtonStyle())
+        .frame(minHeight: 44)
         .accessibilityLabel(isLocked
             ? "Unlock \(program.name) with Premium"
             : "Add habits from \(program.name)")
@@ -277,11 +332,11 @@ struct ProgramCard: View {
                 .font(.callout.weight(.semibold))
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 10)
+        .padding(.vertical, 11)
         .foregroundStyle(isLocked ? Color.secondary : Color.white)
         .background(installButtonBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .shadow(color: isLocked ? .clear : accentColor.opacity(0.25), radius: 6, x: 0, y: 3)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .shadow(color: isLocked ? .clear : accentColor.opacity(0.3), radius: 8, x: 0, y: 4)
     }
 
     @ViewBuilder
@@ -290,9 +345,8 @@ struct ProgramCard: View {
             Color(.quaternarySystemFill)
         } else {
             LinearGradient(
-                colors: [accentColor, accentColor.opacity(0.8)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
+                colors: [accentColor, accentColor.opacity(0.75)],
+                startPoint: .topLeading, endPoint: .bottomTrailing
             )
         }
     }
