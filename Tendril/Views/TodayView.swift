@@ -92,6 +92,7 @@ struct TodayView: View {
                     showAllDoneCelebration = true
                     FeedbackManager.shared.allDoneHaptic()
                     SoundManager.shared.playCelebration()
+                    ReviewManager.shared.recordPositiveAction(.allHabitsDone)
                     Task {
                         try? await Task.sleep(for: .seconds(2))
                         showAllDoneCelebration = false

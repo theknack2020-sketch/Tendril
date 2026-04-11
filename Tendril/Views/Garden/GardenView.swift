@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import TipKit
 
 struct GardenView: View {
     let habits: [Habit]
@@ -8,8 +9,11 @@ struct GardenView: View {
     @State private var bloomID = UUID()
     @State private var showingPaywall = false
     @State private var showFullscreenGarden = false
+    @State private var previousStage: GardenStage = .barren
+    @State private var hasInitializedStage = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let subscriptions = SubscriptionManager.shared
+    private let gardenStageTip = GardenStageTip()
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     private var stage: GardenStage {
@@ -29,21 +33,41 @@ struct GardenView: View {
     }
 
     var body: some View {
-        if compact {
-            if isRegularWidth {
-                compactGardenWide
-            } else {
-                compactGarden
-            }
-        } else {
-            if subscriptions.isPremium {
+        Group {
+            if compact {
                 if isRegularWidth {
-                    fullGardenWide
+                    compactGardenWide
                 } else {
-                    fullGarden
+                    compactGarden
                 }
             } else {
-                lockedFullGarden
+                if subscriptions.isPremium {
+                    if isRegularWidth {
+                        fullGardenWide
+                    } else {
+                        fullGarden
+                    }
+                } else {
+                    lockedFullGarden
+                }
+            }
+        }
+        .popoverTip(gardenStageTip, arrowEdge: .top)
+        .onChange(of: stage) { _, newStage in
+            // Skip the very first render so the initial stage read does not
+            // count as an upgrade. After that, any forward transition feeds
+            // the review gate and unlocks the garden-stage tip.
+            if hasInitializedStage, newStage.rawValue > previousStage.rawValue {
+                ReviewManager.shared.recordPositiveAction(.gardenStageUnlocked)
+                GardenStageTip.stageUpgraded = true
+            }
+            previousStage = newStage
+            hasInitializedStage = true
+        }
+        .task {
+            if !hasInitializedStage {
+                previousStage = stage
+                hasInitializedStage = true
             }
         }
     }

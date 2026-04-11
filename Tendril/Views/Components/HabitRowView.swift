@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import TipKit
 
 struct HabitRowView: View {
     @Environment(\.modelContext) private var modelContext
@@ -12,6 +13,7 @@ struct HabitRowView: View {
     @State private var showingShareSheet = false
     @State private var showingTimer = false
     @State private var showingMoodPicker = false
+    private let streakFreezeTip = StreakFreezeTip()
 
     var body: some View {
         Button {
@@ -20,6 +22,7 @@ struct HabitRowView: View {
             cardContent
         }
         .buttonStyle(HabitRowButtonStyle())
+        .popoverTip(streakFreezeTip)
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button(role: .destructive) {
                 FeedbackManager.shared.deleteWarning()
@@ -86,6 +89,11 @@ struct HabitRowView: View {
         }
         .onAppear {
             isCompleted = habit.isCompletedToday
+            // Gate the streak-freeze tip behind a genuine 7-day streak so we
+            // only teach the feature to users who have something to protect.
+            if habit.currentStreak >= 7 {
+                StreakFreezeTip.streakUnlocked = true
+            }
         }
         .onChange(of: habit.completions.count) {
             isCompleted = habit.isCompletedToday

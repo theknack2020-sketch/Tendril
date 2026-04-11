@@ -74,6 +74,7 @@ struct WeeklyReviewView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
                         FeedbackManager.shared.buttonTap()
+                        ReviewManager.shared.recordPositiveAction(.weeklyReviewCompleted)
                         dismiss()
                     }
                     .accessibilityLabel("Done")
@@ -85,6 +86,13 @@ struct WeeklyReviewView: View {
             }
             .onChange(of: showingPaywall) { _, showing in
                 if showing { FeedbackManager.shared.sheetPresent() }
+            }
+            .onAppear {
+                // Invalidates WeeklyReviewTip so it never reappears after
+                // the user has opened the review screen at least once. The
+                // tip's eligibility parameter stays off for future runs.
+                WeeklyReviewTip.weeklyReviewEligible = false
+                WeeklyReviewTip().invalidate(reason: .actionPerformed)
             }
         }
     }

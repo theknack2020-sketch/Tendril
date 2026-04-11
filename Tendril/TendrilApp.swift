@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import TipKit
 
 @main
 struct TendrilApp: App {
@@ -8,6 +9,13 @@ struct TendrilApp: App {
     init() {
         // TelemetryDeck — privacy-first analytics & crash reporting
         TelemetryService.initialize()
+
+        // TipKit — feature discovery. Must run before any view with
+        // .popoverTip renders, so configure here in App.init.
+        try? Tips.configure([
+            .displayFrequency(.daily),
+            .datastoreLocation(.applicationDefault),
+        ])
 
         let schema = Schema([Habit.self, HabitCompletion.self, StreakFreeze.self])
 

@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import TipKit
 
 struct SettingsView: View {
     @Query(filter: #Predicate<Habit> { !$0.isArchived }, sort: \Habit.position)
@@ -12,6 +13,7 @@ struct SettingsView: View {
     @State private var showingPrograms = false
     @State private var showingAccountability = false
     private let healthKit = HealthKitManager.shared
+    private let premiumThemeTip = PremiumThemeTip()
     @State private var reminderDate: Date = {
         var components = DateComponents()
         components.hour = 8
@@ -559,6 +561,9 @@ struct SettingsView: View {
                 Button {
                     if isLocked {
                         FeedbackManager.shared.cardPress()
+                        // Surface the premium-theme tip the first time a free
+                        // user taps any locked swatch.
+                        PremiumThemeTip.tappedLocked = true
                         showingPaywall = true
                     } else {
                         FeedbackManager.shared.selection()
@@ -629,6 +634,7 @@ struct SettingsView: View {
             }
         }
         .padding(.vertical, 6)
+        .popoverTip(premiumThemeTip)
     }
 
     // MARK: - Actions

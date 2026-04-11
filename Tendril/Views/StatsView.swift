@@ -1,6 +1,7 @@
 import Charts
 import SwiftData
 import SwiftUI
+import TipKit
 
 struct StatsView: View {
     @Query(filter: #Predicate<Habit> { !$0.isArchived }, sort: \Habit.position)
@@ -11,6 +12,18 @@ struct StatsView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
     private let subscriptions = SubscriptionManager.shared
+    private let weeklyReviewTip = WeeklyReviewTip()
+
+    /// True once the user has a week of habit completion history — the
+    /// threshold at which the Weekly Review summary becomes meaningful.
+    private var hasEnoughHistoryForWeeklyReview: Bool {
+        guard let earliest = habits
+            .flatMap(\.completions)
+            .map(\.date)
+            .min()
+        else { return false }
+        return Date().timeIntervalSince(earliest) >= 7 * 86400
+    }
 
     private var overallConsistency: Double {
         guard !habits.isEmpty else { return 0 }
@@ -69,6 +82,13 @@ struct StatsView: View {
                     }
                     .onChange(of: showingPaywall) { _, showing in
                         if showing { FeedbackManager.shared.sheetPresent() }
+                    }
+                    .onAppear {
+                        // Unlock the Weekly Review tip only after the user has
+                        // accumulated at least a week of completion history.
+                        if hasEnoughHistoryForWeeklyReview {
+                            WeeklyReviewTip.weeklyReviewEligible = true
+                        }
                     }
                 }
             }
@@ -153,6 +173,7 @@ struct StatsView: View {
             )
         }
         .buttonStyle(CardPressButtonStyle())
+        .popoverTip(weeklyReviewTip)
         .accessibilityLabel(subscriptions.isPremium ? "Weekly Review" : "Weekly Review — Premium feature")
         .accessibilityHint(subscriptions.isPremium ? "Opens a summary of your weekly progress" : "Tap to unlock with Premium")
     }

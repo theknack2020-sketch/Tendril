@@ -51,6 +51,14 @@ enum TelemetryService {
         send("habit_completed", with: [
             "streak_days": "\(streakDays)",
         ])
+
+        // Streak milestones are genuine "delight" moments — feed them to the
+        // review gate. Hop to the main actor because ReviewManager is isolated.
+        if [7, 14, 30, 60, 100].contains(streakDays) {
+            Task { @MainActor in
+                ReviewManager.shared.recordPositiveAction(.streakMilestone(streakDays))
+            }
+        }
     }
 
     static func habitCreated(icon _: String, hasTimer: Bool, isHealthKit: Bool) {
@@ -88,6 +96,9 @@ enum TelemetryService {
 
     static func achievementUnlocked(id: String) {
         send("achievement_unlocked", with: ["achievement_id": id])
+        Task { @MainActor in
+            ReviewManager.shared.recordPositiveAction(.achievementUnlocked)
+        }
     }
 
     // MARK: - Subscription Events

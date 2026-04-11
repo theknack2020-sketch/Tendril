@@ -1,7 +1,10 @@
 import SwiftData
 import SwiftUI
+import TipKit
 
 struct AddHabitView: View {
+    private let healthKitTip = HealthKitAutoTrackTip()
+
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -379,6 +382,9 @@ struct AddHabitView: View {
                         FeedbackManager.shared.selection()
                         if let metric = HealthKitManager.metric(for: newValue) {
                             healthKitGoal = metric.defaultGoal
+                            // First time the user picks a health metric — surface
+                            // the HealthKit auto-track tip the next render pass.
+                            HealthKitAutoTrackTip.firstHealthHabit = true
                         }
                     }
 
@@ -432,6 +438,7 @@ struct AddHabitView: View {
                 } header: {
                     Label("Apple Health", systemImage: "heart.fill")
                         .foregroundStyle(.pink)
+                        .popoverTip(healthKitTip)
                 }
                 .listRowBackground(glassRowBackground)
                 .animatedAppear(delay: 0.2)
@@ -513,6 +520,8 @@ struct AddHabitView: View {
             habit.healthKitGoal = healthKitGoal
             habit.timeBlock = selectedTimeBlock.rawValue
         } else {
+            let wasEmpty = existingHabits.isEmpty
+
             let descriptor = FetchDescriptor<Habit>(sortBy: [SortDescriptor(\Habit.position, order: .reverse)])
             let maxPosition = (try? modelContext.fetch(descriptor).first?.position) ?? -1
 
@@ -528,6 +537,12 @@ struct AddHabitView: View {
             )
             habit.timeBlock = selectedTimeBlock.rawValue
             modelContext.insert(habit)
+
+            if wasEmpty {
+                // First habit ever created — a genuine "aha" moment worth
+                // counting toward the review prompt gate.
+                ReviewManager.shared.recordPositiveAction(.firstHabitCreated)
+            }
         }
 
         dismiss()
