@@ -66,6 +66,12 @@ struct TendrilApp: App {
 
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
+    /// Tracks the current scene phase so we can schedule the lapsed-user
+    /// re-engagement notification pipeline when the app moves to background
+    /// and cancel it when the user returns. This is the app-side half of
+    /// `NotificationManager.scheduleLapsedReEngage()`.
+    @Environment(\.scenePhase) private var scenePhase
+
     private var isDemoMode: Bool {
         CommandLine.arguments.contains("-DEMO_MODE")
     }
@@ -102,6 +108,27 @@ struct TendrilApp: App {
             }
         }
         .modelContainer(modelContainer)
+        .onChange(of: scenePhase) { _, newPhase in
+            handleScenePhaseChange(newPhase)
+        }
+    }
+
+    /// Routes scene phase transitions to the lapsed re-engagement pipeline.
+    /// `.background` → schedule day-2 / day-7 / day-14 reminders.
+    /// `.active` → cancel any pending lapsed reminders (the user came back).
+    private func handleScenePhaseChange(_ phase: ScenePhase) {
+        switch phase {
+        case .background:
+            Task { @MainActor in
+                await NotificationManager.shared.handleAppDidEnterBackground()
+            }
+        case .active:
+            NotificationManager.shared.cancelLapsedReEngage()
+        case .inactive:
+            break
+        @unknown default:
+            break
+        }
     }
 
     /// Binding that writes to @AppStorage when onboarding is dismissed

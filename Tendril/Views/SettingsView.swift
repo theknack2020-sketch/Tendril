@@ -716,8 +716,17 @@ struct SettingsView: View {
     // MARK: - Actions
 
     private func shareApp() {
-        guard let url = URL(string: "https://apps.apple.com/app/tendril") else { return }
-        let activityVC = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        // Real App Store URL for Tendril Habits (App ID 6760949423).
+        // Includes a friendly invite message so the share text reads naturally.
+        guard let url = URL(string: "https://apps.apple.com/app/tendril-habits/id6760949423") else { return }
+        let invite = String(
+            localized: "share_tendril_invite",
+            defaultValue: "Check out Tendril Habits — a private, ad-free habit tracker that helps you grow 🌱"
+        )
+        let activityVC = UIActivityViewController(
+            activityItems: [invite, url],
+            applicationActivities: nil
+        )
         if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
            let rootVC = windowScene.windows.first?.rootViewController
         {
@@ -726,7 +735,8 @@ struct SettingsView: View {
     }
 
     private func rateApp() {
-        if let url = URL(string: "https://apps.apple.com/app/tendril?action=write-review") {
+        // ?action=write-review jumps directly to the App Store review composer.
+        if let url = URL(string: "https://apps.apple.com/app/id6760949423?action=write-review") {
             UIApplication.shared.open(url)
         }
     }
