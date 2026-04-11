@@ -120,6 +120,22 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ufuk.tendril.screenshots
 
+  TendrilTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: TendrilTests
+    dependencies:
+      - target: Tendril
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ufuk.tendril.tests
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        GENERATE_INFOPLIST_FILE: true
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Tendril.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Tendril"
+
   TendrilWatch:
     type: application
     platform: watchOS
@@ -161,11 +177,13 @@ schemes:
     build:
       targets:
         Tendril: all
+        TendrilTests: [test]
     run:
       config: Debug
     test:
       config: Debug
       targets:
+        - TendrilTests
         - TendrilScreenshots
     profile:
       config: Release

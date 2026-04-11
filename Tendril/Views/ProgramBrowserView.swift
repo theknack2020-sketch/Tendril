@@ -124,7 +124,7 @@ struct ProgramBrowserView: View {
                 healthKitType: template.healthKitType,
                 healthKitGoal: template.healthKitGoal
             )
-            habit.timeBlock = template.timeBlock.rawValue
+            habit.timeBlockCase = template.timeBlock
             modelContext.insert(habit)
             position += 1
         }

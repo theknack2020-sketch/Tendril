@@ -94,7 +94,7 @@ struct AddHabitView: View {
                     selectedDuration = habit.targetDuration > 0 ? habit.targetDuration : 300
                     selectedHealthMetric = habit.healthKitType ?? ""
                     healthKitGoal = habit.healthKitGoal
-                    selectedTimeBlock = TimeBlock(rawValue: habit.timeBlock) ?? .anytime
+                    selectedTimeBlock = habit.timeBlockCase
                 }
             }
             .sheet(isPresented: $showingPaywall) {
@@ -518,7 +518,7 @@ struct AddHabitView: View {
             habit.targetDuration = hasDuration ? selectedDuration : 0
             habit.healthKitType = selectedHealthMetric.isEmpty ? nil : selectedHealthMetric
             habit.healthKitGoal = healthKitGoal
-            habit.timeBlock = selectedTimeBlock.rawValue
+            habit.timeBlockCase = selectedTimeBlock
         } else {
             let wasEmpty = existingHabits.isEmpty
 
@@ -535,7 +535,7 @@ struct AddHabitView: View {
                 healthKitType: selectedHealthMetric.isEmpty ? nil : selectedHealthMetric,
                 healthKitGoal: healthKitGoal
             )
-            habit.timeBlock = selectedTimeBlock.rawValue
+            habit.timeBlockCase = selectedTimeBlock
             modelContext.insert(habit)
 
             if wasEmpty {

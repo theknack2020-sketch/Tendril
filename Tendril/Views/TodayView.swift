@@ -337,8 +337,7 @@ struct TodayView: View {
     private var groupedHabits: [TimeBlock: [Habit]] {
         var groups: [TimeBlock: [Habit]] = [:]
         for habit in habits {
-            let block = TimeBlock(rawValue: habit.timeBlock) ?? .anytime
-            groups[block, default: []].append(habit)
+            groups[habit.timeBlockCase, default: []].append(habit)
         }
         return groups
     }

@@ -32,8 +32,18 @@ final class Habit {
 
     // MARK: - Time Block
 
-    /// Time of day grouping: "morning", "afternoon", "evening", or "anytime"
+    /// Persisted time-of-day grouping as the raw string form of ``TimeBlock``.
+    /// Reads and writes should prefer ``timeBlockCase`` for type safety;
+    /// this field remains a ``String`` so that existing SwiftData stores
+    /// roundtrip without a schema migration.
     var timeBlock: String = "anytime"
+
+    /// Type-safe accessor over the persisted ``timeBlock`` string.
+    /// Invalid stored values silently fall back to ``TimeBlock/anytime``.
+    var timeBlockCase: TimeBlock {
+        get { TimeBlock(rawValue: timeBlock) ?? .anytime }
+        set { timeBlock = newValue.rawValue }
+    }
 
     // MARK: - HealthKit Properties
 

@@ -45,10 +45,10 @@ final class ReviewManager {
 
     // MARK: - Gate Tuning
 
-    private static let minPositiveActions = 3
-    private static let minDaysSinceInstall: Double = 3
-    private static let minDaysSinceLastPrompt: Double = 120
-    private static let secondsPerDay: Double = 86400
+    static let minPositiveActions = 3
+    static let minDaysSinceInstall: Double = 3
+    static let minDaysSinceLastPrompt: Double = 120
+    static let secondsPerDay: Double = 86400
 
     // MARK: - Dependencies
 
@@ -57,7 +57,11 @@ final class ReviewManager {
 
     // MARK: - Init
 
-    private init(defaults: UserDefaults = .standard) {
+    /// Designated initializer. Accepts a custom `UserDefaults` instance so
+    /// unit tests can inject an isolated suite and exercise the gate without
+    /// polluting the real `standard` defaults. Production code should use
+    /// `ReviewManager.shared`.
+    init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
 
         // Stamp first-launch date on the very first run so the "≥ 3 days since
@@ -86,27 +90,36 @@ final class ReviewManager {
 
     // MARK: - Gate Evaluation
 
-    private func evaluateAndPrompt() {
+    /// Pure gate evaluation — returns `true` if every gate passes for the
+    /// supplied `now` timestamp and `currentVersion`. Isolated from StoreKit
+    /// and UIKit so unit tests can drive it with mocked defaults and clocks.
+    func shouldPrompt(now: TimeInterval, currentVersion: String) -> Bool {
         let count = defaults.integer(forKey: Keys.positiveActionCount)
-        guard count >= Self.minPositiveActions else { return }
+        guard count >= Self.minPositiveActions else { return false }
 
         let firstLaunch = defaults.double(forKey: Keys.firstLaunchDate)
-        let now = Date().timeIntervalSince1970
         let daysSinceInstall = (now - firstLaunch) / Self.secondsPerDay
-        guard daysSinceInstall >= Self.minDaysSinceInstall else { return }
+        guard daysSinceInstall >= Self.minDaysSinceInstall else { return false }
 
-        let currentVersion = Bundle.main
-            .object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         let lastPromptVersion = defaults.string(forKey: Keys.lastPromptVersion) ?? ""
-        guard currentVersion != lastPromptVersion else { return }
+        guard currentVersion != lastPromptVersion else { return false }
 
         // Apple already throttles to 3/year — this is an additional cooldown
         // so we never stack prompts during a burst of positive events.
         let lastPromptDate = defaults.double(forKey: Keys.lastPromptDate)
         if lastPromptDate > 0 {
             let daysSinceLastPrompt = (now - lastPromptDate) / Self.secondsPerDay
-            guard daysSinceLastPrompt >= Self.minDaysSinceLastPrompt else { return }
+            guard daysSinceLastPrompt >= Self.minDaysSinceLastPrompt else { return false }
         }
+
+        return true
+    }
+
+    private func evaluateAndPrompt() {
+        let now = Date().timeIntervalSince1970
+        let currentVersion = Bundle.main
+            .object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        guard shouldPrompt(now: now, currentVersion: currentVersion) else { return }
 
         // All gates passed — request the review sheet via StoreKit.
         guard let windowScene = UIApplication.shared.connectedScenes
@@ -123,3 +136,18 @@ final class ReviewManager {
         logger.info("Review prompt requested for version \(currentVersion, privacy: .public)")
     }
 }
+
+// MARK: - Test Support
+
+#if DEBUG
+    extension ReviewManager {
+        /// Test-only accessor for the persistence keys so unit tests can seed
+        /// defaults deterministically without duplicating hard-coded strings.
+        enum TestKeys {
+            static let positiveActionCount = "tendril.review.positiveActionCount"
+            static let lastPromptDate = "tendril.review.lastPromptDate"
+            static let lastPromptVersion = "tendril.review.lastPromptVersion"
+            static let firstLaunchDate = "tendril.review.firstLaunchDate"
+        }
+    }
+#endif
