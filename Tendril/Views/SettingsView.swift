@@ -231,7 +231,7 @@ struct SettingsView: View {
                         .transition(.opacity.combined(with: .move(edge: .top)))
                     }
                 } header: {
-                    settingSectionHeader(icon: "bell.badge.fill", title: "notifications", color: .blue)
+                    settingSectionHeader(icon: "bell.badge.fill", title: "Notifications", color: .blue)
                 } footer: {
                     Text("notification_footer")
                 }
@@ -267,7 +267,7 @@ struct SettingsView: View {
                         category: .weeklyReviewReady
                     )
                 } header: {
-                    settingSectionHeader(icon: "bell.fill", title: "notif_categories_header", color: .blue)
+                    settingSectionHeader(icon: "bell.fill", title: "Smart Notifications", color: .blue)
                 } footer: {
                     Text("notif_categories_footer")
                 }

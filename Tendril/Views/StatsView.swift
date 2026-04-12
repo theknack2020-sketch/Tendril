@@ -98,14 +98,15 @@ struct StatsView: View {
                         }
                         .padding()
                     }
-                    .sheet(isPresented: $showingWeeklyReview) {
+                    .fullScreenCover(isPresented: $showingWeeklyReview) {
                         WeeklyReviewView(habits: habits)
                     }
-                    .sheet(isPresented: $showingPaywall) {
+                    .fullScreenCover(isPresented: $showingPaywall) {
                         PaywallView()
                     }
-                    .sheet(isPresented: $showingYearInReview) {
+                    .fullScreenCover(isPresented: $showingYearInReview) {
                         YearInReviewView()
+                            .presentationDragIndicator(.hidden)
                     }
                     .onChange(of: showingWeeklyReview) { _, showing in
                         if showing { FeedbackManager.shared.sheetPresent() }
