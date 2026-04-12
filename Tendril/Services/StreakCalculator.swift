@@ -1,7 +1,6 @@
 import Foundation
 
 enum StreakCalculator {
-
     /// Calculate the current streak for a habit ending today or yesterday.
     /// Frozen dates count as "completed" for streak continuity.
     static func currentStreak(completionDates: [Date], frozenDates: [Date] = []) -> Int {
@@ -21,7 +20,7 @@ enum StreakCalculator {
         guard daysDiff <= 1 else { return 0 }
 
         var streak = 1
-        for i in 1..<sorted.count {
+        for i in 1 ..< sorted.count {
             let diff = calendar.dateComponents([.day], from: sorted[i], to: sorted[i - 1]).day ?? 0
             if diff == 1 {
                 streak += 1
@@ -52,7 +51,7 @@ enum StreakCalculator {
         var longest = 1
         var current = 1
 
-        for i in 1..<unique.count {
+        for i in 1 ..< unique.count {
             let diff = calendar.dateComponents([.day], from: unique[i - 1], to: unique[i]).day ?? 0
             if diff == 1 {
                 current += 1
@@ -66,6 +65,8 @@ enum StreakCalculator {
     }
 
     /// Calculate consistency percentage (completions / days since creation).
+    /// Clamped to 0…1 so backdated completions (iCloud sync, demo data,
+    /// or timezone edge cases) never produce values above 100%.
     static func consistency(completionDates: [Date], since createdAt: Date) -> Double {
         let calendar = Calendar.current
         let start = calendar.startOfDay(for: createdAt)
@@ -75,6 +76,6 @@ enum StreakCalculator {
 
         let uniqueDays = Set(completionDates.map { calendar.startOfDay(for: $0) }).count
 
-        return Double(uniqueDays) / Double(totalDays)
+        return min(Double(uniqueDays) / Double(totalDays), 1.0)
     }
 }

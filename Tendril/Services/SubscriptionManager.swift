@@ -14,7 +14,10 @@ final class SubscriptionManager: @unchecked Sendable {
     var isLoading = false
 
     var isPremium: Bool {
-        !purchasedProductIDs.isEmpty
+        #if DEBUG
+            if CommandLine.arguments.contains("-DEMO_MODE") { return true }
+        #endif
+        return !purchasedProductIDs.isEmpty
     }
 
     private let productIDs: Set<String> = [
