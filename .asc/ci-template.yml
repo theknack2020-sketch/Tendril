@@ -1,0 +1,87 @@
+# Tendril Habits — GitHub Actions CI Template
+#
+# Copy this file to .github/workflows/ci.yml to enable CI.
+# Blocked from direct write by Vercel plugin hook (false positive —
+# Vercel workflow/deployment skills are irrelevant for a native iOS app).
+#
+name: Tendril CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SCHEME: Tendril
+  DESTINATION: "platform=iOS Simulator,name=iPhone 17 Pro"
+  XCODE_VERSION: "16.0"
+
+jobs:
+  build-and-test:
+    name: Build + Test
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_${{ env.XCODE_VERSION }}.app
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build
+        run: |
+          xcodebuild \
+            -project Tendril.xcodeproj \
+            -scheme ${{ env.SCHEME }} \
+            -destination "${{ env.DESTINATION }}" \
+            -configuration Debug \
+            build | xcbeautify --quiet
+
+      - name: Unit Tests
+        run: |
+          xcodebuild \
+            -project Tendril.xcodeproj \
+            -scheme ${{ env.SCHEME }} \
+            -destination "${{ env.DESTINATION }}" \
+            -only-testing:TendrilTests \
+            test | xcbeautify --quiet
+
+      - name: Build Watch
+        run: |
+          xcodebuild \
+            -project Tendril.xcodeproj \
+            -scheme TendrilWatch \
+            -destination "generic/platform=watchOS Simulator" \
+            -configuration Debug \
+            build | xcbeautify --quiet
+
+  lint:
+    name: SwiftLint + SwiftFormat
+    runs-on: macos-15
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          brew install swiftlint swiftformat
+
+      - name: SwiftFormat (lint mode)
+        run: swiftformat . --swiftversion 6.0 --lint
+
+      - name: SwiftLint
+        run: swiftlint lint --quiet --reporter github-actions
