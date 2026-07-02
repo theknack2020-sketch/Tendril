@@ -39,3 +39,8 @@ build_output/
 build/
 DerivedData/
 screenshots/appstore_new/
+
+# build artifacts (2026-07-03)
+build_sim/
+build_sim26/
+*.xcarchive
